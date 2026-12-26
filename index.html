@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <title>行笺 · 出差计划生成器</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MiA0MiIgZmlsbD0ibm9uZSI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDE9IjUiIHkxPSIyMCIgeDI9IjQwIiB5Mj0iMzIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjNTQ4ZGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTY0YmRkIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxwYXRoIGZpbGw9IiMxNTNiYjQiIGQ9Im0xMyAyMyAyLjggMTMuNGMuMiAxLjIgMS41IDEuNiAyLjMuNkwyNSAyOSAzOCA1WiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2EpIiBkPSJNMi4xIDE5IDM3LjQgMy4xYzEuMy0uNiAyLjYuNiAyLjMgMkwzMi42IDM1Yy0uMyAxLjQtMS44IDItMyAxLjNMMTggMjguNiAzNS4zIDguMiAxMyAyNC41IDIuMiAyMmMtMS41LS40LTEuNi0yLjMtLjEtM1oiLz4KPHBhdGggZmlsbD0iIzlkYzRmZiIgZD0iTTEzIDI0LjUgMzUuMyA4LjIgMTggMjguNmwtMS4zIDlMMTMgMjQuNVoiLz4KPC9zdmc+Cg==" type="image/svg+xml">
+  <style>
+:root{color-scheme:light;--ink:#172238;--blue:#265fee;--dark-blue:#174fd4;--muted:#68758a;--border:#dce1e9;--rule:#e7eaf0;--focus:0 0 0 3px #316fff19;--top:74px;--side:clamp(436px,36vw,538px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;width:100%;height:100%;height:100dvh}
+body{color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow:hidden;background:white;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button,input,textarea{border:0;outline:0;background:transparent;padding:0;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color .14s,color .14s,border-color .14s,box-shadow .14s;user-select:none}
+button:focus-visible,select:focus-visible{outline:3px solid #86adff;outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+input,textarea,select{font-size:14px}
+input::placeholder,textarea::placeholder{color:#9ba5b5}
+svg{display:block;flex:none}
+.icon,.word-logo{width:18px;height:18px;flex-shrink:0}
+.word-logo{width:19px;height:19px}
+h1,h2,p{margin:0}
+.topbar,.brand,.actions,.save-state,.section-heading,h2,.link,.card-head,.tools,.preview-caption,.toolbar,.dialog-head,.dialog-footer{display:flex;align-items:center}
+.topbar{height:var(--top);justify-content:space-between;padding:0 32px 0 27px;border-bottom:1px solid var(--border);position:relative;z-index:2;background:#fff}
+.brand{gap:10px;white-space:nowrap}
+.brand h1{font-size:23px;font-weight:750;letter-spacing:1px;color:#132345}
+.brand-desc{font-size:15px;color:#545f72;border-left:1px solid #dbe0e8;line-height:18px;margin-left:4px;padding-left:15px;letter-spacing:.02em}
+.actions{gap:12px}
+.save-state{gap:6px;color:#828c9d;font-size:13px;margin-right:5px}
+.save-state .icon{width:16px;height:16px;color:#679382}
+.separator{height:20px;width:1px;background:#e0e5ec;flex-shrink:0}
+.actions>.separator{margin:0 9px 0 0}
+.btn{height:39px;padding:0 16px;border-radius:8px;gap:8px;background:#fff;border:1px solid #d7dee8;font-weight:550;box-shadow:0 1px 2px #12234008}
+.btn:hover,.add-more:hover{background:#f6f8fc;border-color:#c4ccda}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 5px #265fee1a}
+.btn.primary:hover{background:var(--dark-blue)}
+.btn.subtle{background:none;border-color:transparent;color:#34435a;box-shadow:none;padding:0 12px}
+.btn.subtle:hover,.icon-btn:not(:disabled):hover,.scale:hover{background:#eef2f8;color:#1c4ec2}
+.icon-btn{width:30px;height:30px;border-radius:6px;color:#64748b;flex-shrink:0}
+.icon-btn .icon{width:17px;height:17px}
+.link{font-size:13px;color:var(--blue);gap:4px;font-weight:550;min-height:28px}
+.link .icon{width:16px;height:16px}
+.link.quiet{color:#6f7c91;font-weight:400;gap:6px}
+.link:hover{color:#0b43db}
+.workspace{display:grid;grid-template-columns:var(--side) minmax(0,1fr);height:calc(100% - var(--top))}
+.editor,.viewport,.stage{min-height:0;min-width:0}
+.editor{background:#fff;border-right:1px solid var(--border);padding:26px clamp(24px,2.25vw,36px) 36px;overflow:auto;overscroll-behavior:contain}
+.editor,.viewport,textarea{scrollbar-width:thin;scrollbar-color:#c8d0dc transparent}
+.section-heading{justify-content:space-between}
+h2{font-size:18px;letter-spacing:.01em;font-weight:650;gap:9px}
+h2>.icon{width:21px;height:21px;color:var(--blue);stroke-width:2}
+.basic{padding-bottom:25px;border-bottom:1px solid var(--rule);margin-bottom:24px}
+.field{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
+.basic>.field{margin-top:18px}
+.field>label,.field>span{font-size:13.5px;font-weight:500;color:#38465e;line-height:20px}
+em{font-size:12px;font-style:normal;margin-left:6px;color:#909bae;font-weight:400}
+.control{background:#fff;min-height:42px;width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 12px;box-shadow:0 1px 2px #22335504;transition:border-color .14s,box-shadow .14s}
+.control:hover{border-color:#b5c2d8}
+.control:focus,.control:focus-within{border-color:#6993ff;box-shadow:var(--focus)}
+.title-field,.people,.picker{display:flex;align-items:center}
+.title-field{padding:0;overflow:hidden}
+.title-field span{align-self:stretch;display:flex;align-items:center;flex-shrink:0;padding:10px 11px;color:#748096;background:#f7f9fc;white-space:nowrap;font-size:13px;max-width:32%;overflow:hidden;text-overflow:ellipsis}
+.title-field span:empty{display:none}
+#prefix{border-right:1px solid var(--rule)}
+#suffix{border-left:1px solid var(--rule)}
+.title-field textarea{padding:9px 11px;width:0;flex:1;field-sizing:content;min-height:39px;max-height:124px;line-height:21px;resize:none}
+.people{position:relative;gap:7px;padding:6px 39px 6px 9px;flex-wrap:wrap;cursor:text}
+#tags{display:contents}
+.tag{min-height:27px;display:inline-flex;align-items:center;gap:3px;border-radius:5px;background:#edf3ff;color:#275bbc;padding:3px 4px 3px 9px;font-size:13px;max-width:100%;overflow-wrap:anywhere}
+.tag .icon-btn{height:18px;width:18px;color:#6082c7}
+.tag .icon-btn:hover{color:#1849c6;background:#dae7fe}
+.tag .icon{width:13px;height:13px}
+#traveler{flex:1;min-width:110px;height:27px;padding-left:3px;font-size:13px}
+.people>.icon-btn{position:absolute;right:5px;bottom:5px;color:#8390a6}
+.add-trip{font-size:14px}
+.add-trip .icon{stroke-width:2.2}
+#cards{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.group{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.group h3{margin:0;font-size:16px;font-weight:650;letter-spacing:.2px}
+.group .link{font-weight:500}
+.group .card{margin-left:0}
+.card-copy{display:grid;gap:2px;min-width:0;flex:1;padding:10px 0}
+.summary,.when{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.summary{font-weight:550;font-size:14px;color:#1c2c46}
+.summary svg{display:inline-block;vertical-align:-2px;margin:0 7px;width:16px;height:16px;color:#71829c}
+.when{font-size:12px;font-weight:400;color:#748299;font-variant-numeric:tabular-nums}
+.group-work .kind-icon{font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.card-body{border-top:1px solid var(--rule)}
+.group .card-body{padding-top:15px}
+.group .card-head{min-height:67px}
+#cards>.add-more{margin:0;color:var(--blue);background:#f8faff}
+#cards>.add-more:hover{background:#f2f6ff;border-color:#729cff}
+#date-warning:not([hidden]){margin:0 0 12px}
+.card{border:1px solid var(--border);background:#fff;border-radius:12px;box-shadow:0 2px 4px #182c5003;scroll-margin:14px}
+.card.open{border-color:#cbd7eb;box-shadow:0 2px 7px #26488808}
+.card-head{min-height:60px;gap:1px;padding:0 11px 0 16px}
+.card-head>.icon-btn{color:#758298}
+.card-head>.icon-btn:first-of-type .icon,.card-head>.icon-btn[data-action=more] .icon{width:19px;height:19px}
+.toggle{flex:1;justify-content:flex-start;gap:10px;min-height:58px;text-align:left;min-width:0}
+.toggle strong{font-size:15px;font-weight:620}
+
+
+.kind-icon{background:#eaf1ff;color:#265fee;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;flex-shrink:0}
+.work .kind-icon{background:#f2eeff;color:#7752d6}
+.back .kind-icon{background:#e5f7f3;color:#178576}
+.kind-icon .icon{width:17px;height:17px;stroke-width:2}
+.card-body{padding:2px 17px 18px;display:flex;flex-direction:column;gap:15px}
+.card-body .field{gap:6px}
+.card-body .control{min-height:40px}
+.card-body textarea{resize:vertical;line-height:1.6}
+.cols{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:14px}
+.cols.cities{grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:9px}
+.cities .icon-btn{width:26px;height:40px;color:#7a8aa3}
+.cities .icon-btn .icon{width:18px;height:18px}
+.cols.datetime{grid-template-columns:1.1fr 1fr}
+.picker{position:relative;gap:8px;font-variant-numeric:tabular-nums}
+.picker>.icon{color:#71819c;width:16px;height:16px}
+.picker-label{white-space:nowrap}
+.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.picker:has(input:invalid) .picker-label{color:#95a1b3}
+.picker .icon-btn{height:22px;width:22px;margin-left:auto;margin-right:-6px;z-index:1}
+.picker .icon-btn svg{width:13px;height:13px}
+.modes{display:flex;gap:6px}
+.modes button{flex:1;height:38px;gap:4px;border:1px solid var(--border);border-radius:7px;font-size:13px;color:#475770;font-weight:400}
+.modes .icon{width:15px;height:15px}
+.modes [aria-pressed=true]{background:#f0f5ff;color:#235bef;border-color:#5382fc;font-weight:550}
+.modes button:hover{border-color:#779dff;color:var(--blue)}
+.hint{font-size:12px;color:#8390a5;line-height:1.6;margin-top:-8px}
+#date-warning{font-size:13px;padding:8px 10px;margin-top:10px;background:#fff6e7;color:#9c5816;border-radius:6px}
+.add-more{width:100%;height:44px;border:1px dashed #d1d9e7;color:#63748d;border-radius:9px;font-size:13px;margin:12px 0}
+.add-more .icon{width:15px;height:15px}
+.stage{display:flex;flex-direction:column;background-color:#eff2f7;background-image:radial-gradient(#cdd5e17d .8px,transparent .95px);background-size:18px 18px}
+.toolbar{flex-shrink:0;justify-content:space-between;padding:0 32px;height:74px}
+.preview-caption{gap:8px;color:#485771;font-weight:550;font-size:14px}
+.preview-caption>.icon{width:17px;height:17px}
+#count{font-weight:400;color:#7c889d;font-size:13px;padding-left:11px;border-left:1px solid #ccd3df;line-height:14px;margin-left:4px}
+.tools{background:white;padding:3px 5px;gap:1px;border-radius:9px;box-shadow:0 1px 3px #23385b09;border:1px solid #dfe5ee}
+.tools .icon-btn{color:#4c5b72;width:30px;height:28px}
+.tools .icon{width:16px;height:16px}
+.tools .separator{margin:0 6px;height:16px}
+.scale{font:500 13px -apple-system,BlinkMacSystemFont,sans-serif;width:48px;height:28px;border-radius:5px;font-variant-numeric:tabular-nums}
+.viewport{flex:1;overflow:auto;overscroll-behavior:contain;outline:none}
+#pages{width:max-content;margin:0 auto;display:grid;gap:22px;justify-items:center;padding:1px 10px 40px}
+.sheet{width:var(--paper-width);height:var(--paper-height);position:relative;background:white;box-shadow:0 1px 4px #24375015,0 8px 22px #2638500a;outline:1px solid #2336500a;overflow:hidden}
+.paper{position:absolute;top:0;left:0;transform:scale(var(--zoom));transform-origin:0 0;background:#fff;color:#000;width:595.3pt;height:841.9pt}
+.paper>div{position:absolute;transform:translateY(-50%);white-space:pre;-webkit-font-smoothing:auto}
+body.expanded .editor,body.expanded .mobile-tabs,body.expanded .topbar{display:none}
+body.expanded .workspace{display:flex;height:100%}
+body.expanded .stage{display:flex;flex:1}
+.mobile-tabs{display:none}
+#popup{position:fixed;margin:0;background:#fff;border:1px solid var(--rule);box-shadow:0 8px 28px #122e561f,0 2px 6px #122e5608;z-index:6;border-radius:11px;max-height:calc(100dvh - 24px);overflow:auto}
+.menu-popup{padding:5px;min-width:150px}
+.menu-popup button{width:100%;padding:9px 12px;justify-content:flex-start;gap:10px;font-size:14px;font-weight:400}
+.menu-popup .icon{width:16px;height:16px}
+#popup button{border-radius:6px}
+#popup button:not(:disabled):hover{background:#edf3ff;color:var(--blue)}
+#popup button[data-action=delete]{color:#d34d4d}
+.cities-popup{width:min(314px,calc(100vw - 20px));padding:13px}
+.cities-popup>div{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.cities-popup button{font-size:13px;height:31px}
+.cities-popup p{font-size:13px;padding:0 6px;margin-bottom:9px;font-weight:600}
+.cities-popup small{margin-left:10px;font-size:12px;color:#8c99ab;font-weight:400}
+dialog{margin:auto;padding:23px 25px;color:var(--ink);width:min(440px,calc(100vw - 26px));border:none;border-radius:15px;box-shadow:0 18px 52px #23385b26}
+dialog::backdrop{background:#16264150;backdrop-filter:blur(2px)}
+.dialog-head{justify-content:space-between;margin-bottom:20px}
+.dialog-footer{justify-content:flex-end;gap:9px;margin-top:25px}
+.dialog-footer .btn{padding:0 13px;font-size:14px}
+.font-settings{display:grid;gap:12px;border-top:1px solid var(--rule);padding-top:20px;margin:22px 0 18px}
+.font-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.font-row small{color:#738098;margin-left:8px}
+.font-row .control{width:55%;min-width:0;min-height:38px}
+.explanation{color:#63748d;line-height:1.75}
+#font-tip{font-size:13px}
+#toast{position:fixed;z-index:7;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;color:white;font-size:14px;padding:11px 18px;background:#1c2d46;box-shadow:0 3px 18px #0b1e371f;white-space:nowrap;border-radius:9px}
+#toast button{color:#9cccff}
+.btn:disabled svg{animation:rotate 1s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@media(max-width:1090px){
+  :root{--side:411px}
+  .editor{padding:23px 21px}
+  .save-state{display:none}
+  .toolbar{padding:0 22px}
+  .topbar{padding:0 22px}
+  .card-body{padding:1px 14px 16px}
+  .modes{gap:5px}
+  .modes button{gap:3px}
+  .picker{padding:8px 10px;gap:6px}
+}
+@media(max-width:840px){
+  :root{--top:64px}
+  .topbar{padding:0 16px}
+  .brand img{width:32px;height:32px}
+  .brand h1{font-size:21px}
+  .brand-desc{display:none}
+  .actions{gap:8px}
+  .btn{padding:0 12px;height:36px}
+  .workspace{display:flex;height:calc(100% - var(--top) - 48px)}
+  .editor{width:min(100%,580px);margin:0 auto;border:0;padding:21px 20px 40px}
+  .stage{display:none;width:100%}
+  .view-preview .stage{display:flex}
+  .view-preview .editor{display:none}
+  .mobile-tabs{display:flex;align-items:stretch;height:48px;border-bottom:1px solid var(--rule);padding:0 18px;gap:14px}
+  .mobile-tabs button{flex:1;color:#738199;border-bottom:2px solid transparent}
+  .mobile-tabs .icon{width:16px;height:16px}
+  .mobile-tabs [aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+  .toolbar{height:62px;padding:0 14px}
+}
+@media(max-width:540px){
+  #cards{gap:18px}
+  .group h3{font-size:15px}
+  .font-row{gap:6px}
+  .font-row>span{font-size:13px}
+  .font-row small{display:block;margin:2px 0 0}
+  .font-row .control{width:60%}
+  .brand{gap:5px}
+  .brand h1{font-size:19px}
+  .topbar{padding:0 13px}
+  .actions{gap:7px}
+  .actions .separator,.wide,.preview-caption>.icon{display:none}
+  .actions .btn{padding:0 10px;font-size:13px;gap:5px;height:35px}
+  .actions .btn.subtle{padding:0 4px}
+  .actions .icon,.word-logo{width:16px;height:16px}
+  .editor{padding:20px 16px 35px}
+  .field>label,.field>span{font-size:13px}
+  .basic{padding-bottom:21px;margin-bottom:20px}
+  h2{font-size:17px}
+  .basic>.field{margin-top:16px}
+  .modes button{height:48px;flex-direction:column;gap:1px;font-size:12px}
+  .modes .icon{width:16px;height:16px}
+  .title-field span{padding:10px 8px}
+  .title-field textarea{padding:8px}
+  .cols{gap:10px}
+  .picker{font-size:13px;gap:5px;padding:8px}
+  .picker .icon-btn{width:17px}
+  .toolbar{padding:0 11px}
+  .tools .icon-btn{width:26px}
+  .scale{width:42px}
+  .tools .separator{margin:0 4px}
+  .preview-caption{font-size:13px;gap:4px}
+  #count{font-size:12px;padding-left:7px}
+  .dialog-footer .btn{padding:0 8px;font-size:13px}
+  dialog{padding:18px}
+}
+@media(max-width:370px){
+  .actions .btn{padding:0 6px}
+  .brand img{width:26px}
+  .tools .icon-btn{width:23px}
+  .picker>.icon{display:none}
+  .card-body{padding:0 11px 15px}
+  .editor{padding-left:11px;padding-right:11px}
+  .dialog-footer{gap:4px}
+}
+@media print{
+  @page{size:A4;margin:0}
+  html,body,.workspace,.stage,.viewport,#pages{display:block!important;height:auto!important;width:auto;overflow:visible!important;background:white!important;padding:0!important;margin:0!important}
+  .topbar,.toolbar,.editor,.mobile-tabs,#toast,#popup,dialog{display:none!important}
+  .sheet{margin:0;width:210mm;height:296.8mm;box-shadow:none;outline:none;break-after:page}
+  .sheet:last-child{break-after:auto}
+  .paper{transform:none}
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MiA0MiIgZmlsbD0ibm9uZSI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDE9IjUiIHkxPSIyMCIgeDI9IjQwIiB5Mj0iMzIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjNTQ4ZGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTY0YmRkIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxwYXRoIGZpbGw9IiMxNTNiYjQiIGQ9Im0xMyAyMyAyLjggMTMuNGMuMiAxLjIgMS41IDEuNiAyLjMuNkwyNSAyOSAzOCA1WiIvPgo8cGF0aCBmaWxsPSJ1cmwoI2EpIiBkPSJNMi4xIDE5IDM3LjQgMy4xYzEuMy0uNiAyLjYuNiAyLjMgMkwzMi42IDM1Yy0uMyAxLjQtMS44IDItMyAxLjNMMTggMjguNiAzNS4zIDguMiAxMyAyNC41IDIuMiAyMmMtMS41LS40LTEuNi0yLjMtLjEtM1oiLz4KPHBhdGggZmlsbD0iIzlkYzRmZiIgZD0iTTEzIDI0LjUgMzUuMyA4LjIgMTggMjguNmwtMS4zIDlMMTMgMjQuNVoiLz4KPC9zdmc+Cg==" alt="" width="38" height="38">
+      <h1>行笺</h1><span class="brand-desc">出差计划生成器</span>
+    </div>
+    <div class="actions">
+      <div class="save-state" role="status"><i data-icon="circle-check"></i><span id="save-state">已保存到本机</span></div>
+      <button class="btn subtle" data-action="new"><i data-icon="plus"></i><span>新建<span class="wide">计划</span></span></button>
+      <span class="separator"></span>
+      <button class="btn" data-action="word" aria-label="导出 Word"><svg class="word-logo" viewBox="0 0 22 22" aria-hidden="true"><rect x="6.1" y="1" width="15" height="20" rx="1.8" fill="#327dd6"/><path fill="#2254a3" d="M6.1 11h15v8q0 2-2 2h-13Z"/><rect x=".9" y="5" width="13.5" height="13.5" rx="1.4" fill="#154698"/><path d="m3.4 8.5 1.7 6.4h1l1.6-5 1.5 5h1l1.7-6.4" fill="none" stroke="#fff" stroke-width="1.25" stroke-linejoin="round"/></svg><span><span class="wide">导出 </span>Word</span></button>
+      <button class="btn primary" data-action="pdf" aria-label="导出 PDF"><i data-icon="download"></i><span><span class="wide">导出 </span>PDF</span></button>
+    </div>
+  </header>
+  <nav class="mobile-tabs" aria-label="工作区切换">
+    <button data-action="edit" aria-selected="true"><i data-icon="file-pen-line"></i>编辑计划</button>
+    <button data-action="preview" aria-selected="false"><i data-icon="eye"></i>文件预览</button>
+  </nav>
+  <main class="workspace">
+    <aside class="editor" aria-label="编辑出差计划">
+      <section class="basic">
+        <div class="section-heading">
+          <h2><i data-icon="file-pen-line"></i>基本信息</h2>
+          <button class="link quiet" data-action="settings"><i data-icon="settings-2"></i>模板设置</button>
+        </div>
+        <div class="field">
+          <label for="subject">计划标题</label>
+          <div class="title-field control">
+            <span id="prefix">关于</span>
+            <textarea id="subject" rows="1" aria-label="计划标题" autocomplete="off" placeholder="填写出差事由" maxlength="150"></textarea>
+            <span id="suffix">的出差方案</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="traveler">出差人员</label>
+          <div class="control people" id="people">
+            <div id="tags"></div>
+            <input id="traveler" placeholder="输入姓名后回车" autocomplete="off" maxlength="180" enterkeyhint="done">
+            <button data-action="add-person" class="icon-btn" title="添加人员" aria-label="添加人员"><i data-icon="user-round-plus"></i></button>
+          </div>
+        </div>
+      </section>
+      <section class="itinerary" aria-label="行程安排">
+        <div id="cards"></div>
+      </section>
+    </aside>
+    <section class="stage" aria-label="出差方案预览">
+      <div class="toolbar">
+        <div class="preview-caption"><i data-icon="file-text"></i>实时预览<span id="count">A4 · 1 页</span></div>
+        <div class="tools">
+          <button class="icon-btn" data-action="out" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+          <button class="scale" title="还原缩放" data-action="fit" aria-label="还原缩放">85%</button>
+          <button class="icon-btn" data-action="in" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+          <span class="separator"></span>
+          <button class="icon-btn" data-action="print" title="打印" aria-label="打印"><i data-icon="printer"></i></button>
+          <button class="icon-btn" data-action="expand" title="全屏预览" aria-label="全屏预览"><i data-icon="maximize"></i></button>
+        </div>
+      </div>
+      <div class="viewport" id="viewport" tabindex="0" aria-label="A4 纸张">
+        <div id="pages"></div>
+      </div>
+    </section>
+  </main>
+  <div id="popup" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div role="status" id="toast" hidden></div>
+  <noscript>请开启浏览器的 JavaScript 功能以编辑和导出出差计划。</noscript>
+  <script>
+/* Lucide 1.8.0, ISC & MIT. See lucide-LICENSE.txt */
+window.tripIcons = {
+ "file-pen-line": "<path d=\"M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z\"/><path d=\"M14.487 7.858A1 1 0 0 1 14 7V2\"/><path d=\"M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516\"/><path d=\"M8 18h1\"/>",
+ "route": "<circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/>",
+ "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>",
+ "book-open-text": "<path d=\"M12 7v14\"/><path d=\"M16 12h2\"/><path d=\"M16 8h2\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/><path d=\"M6 12h2\"/><path d=\"M6 8h2\"/>",
+ "plane": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>",
+ "plane-landing": "<path d=\"M2 22h20\"/><path d=\"M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z\"/>",
+ "plane-takeoff": "<path d=\"M2 22h20\"/><path d=\"M6.36 17.4 4 17l-2-4 1.1-.55a2 2 0 0 1 1.8 0l.17.1a2 2 0 0 0 1.8 0L8 12 5 6l.9-.45a2 2 0 0 1 2.09.2l4.02 3a2 2 0 0 0 2.1.2l4.19-2.06a2.41 2.41 0 0 1 1.73-.17L21 7a1.4 1.4 0 0 1 .87 1.99l-.38.76c-.23.46-.6.84-1.07 1.08L7.58 17.2a2 2 0 0 1-1.22.18Z\"/>",
+ "train-front": "<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\"/><path d=\"m9 15-1-1\"/><path d=\"m15 15 1-1\"/><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\"/><path d=\"m8 19-2 3\"/><path d=\"m16 19 2 3\"/>",
+ "car-front": "<path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\"/><path d=\"M7 14h.01\"/><path d=\"M17 14h.01\"/><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\"/><path d=\"M5 18v2\"/><path d=\"M19 18v2\"/>",
+ "bus": "<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>",
+ "briefcase-business": "<path d=\"M12 12h.01\"/><path d=\"M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\"/><path d=\"M22 13a18.15 18.15 0 0 1-20 0\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>",
+ "user-round-plus": "<path d=\"M2 21a8 8 0 0 1 13.292-6\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M19 16v6\"/><path d=\"M22 19h-6\"/>",
+ "users-round": "<path d=\"M18 21a8 8 0 0 0-16 0\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\"/>",
+ "calendar-days": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>",
+ "clock-3": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/>",
+ "arrow-right-left": "<path d=\"m16 3 4 4-4 4\"/><path d=\"M20 7H4\"/><path d=\"m8 21-4-4 4-4\"/><path d=\"M4 17h16\"/>",
+ "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
+ "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+ "minus": "<path d=\"M5 12h14\"/>",
+ "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>",
+ "chevron-up": "<path d=\"m18 15-6-6-6 6\"/>",
+ "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>",
+ "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>",
+ "arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>",
+ "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>",
+ "trash-2": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
+ "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>",
+ "check": "<path d=\"M20 6 9 17l-5-5\"/>",
+ "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>",
+ "file-down": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>",
+ "download": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>",
+ "panel-left": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>",
+ "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+ "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>",
+ "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>",
+ "minimize": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>",
+ "expand": "<path d=\"m15 15 6 6\"/><path d=\"m15 9 6-6\"/><path d=\"M21 16v5h-5\"/><path d=\"M21 8V3h-5\"/><path d=\"M3 16v5h5\"/><path d=\"m3 21 6-6\"/><path d=\"M3 8V3h5\"/><path d=\"M9 9 3 3\"/>",
+ "shrink": "<path d=\"m15 15 6 6m-6-6v4.8m0-4.8h4.8\"/><path d=\"M9 19.8V15m0 0H4.2M9 15l-6 6\"/><path d=\"M15 4.2V9m0 0h4.8M15 9l6-6\"/><path d=\"M9 4.2V9m0 0H4.2M9 9 3 3\"/>",
+ "scan": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>",
+ "settings-2": "<path d=\"M14 17H5\"/><path d=\"M19 7h-9\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/>",
+ "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>",
+ "circle-check-big": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\"/><path d=\"m9 11 3 3L22 4\"/>",
+ "cloud-check": "<path d=\"m17 15-5.5 5.5L9 18\"/><path d=\"M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327\"/>",
+ "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>",
+ "info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>",
+ "type": "<path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/>",
+ "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>",
+ "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>",
+ "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>",
+ "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>",
+ "bookmark": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>",
+ "loader-circle": "<path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/>",
+ "menu": "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
+ "square-pen": "<path d=\"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z\"/>",
+ "arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+ "move-horizontal": "<path d=\"m18 8 4 4-4 4\"/><path d=\"M2 12h20\"/><path d=\"m6 8-4 4 4 4\"/>",
+ "calendar-clock": "<path d=\"M16 14v2.2l1.6 1\"/><path d=\"M16 2v4\"/><path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\"/><path d=\"M3 10h5\"/><path d=\"M8 2v4\"/><circle cx=\"16\" cy=\"16\" r=\"6\"/>",
+ "grip-vertical": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>",
+ "chevrons-up-down": "<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>",
+ "contact-round": "<path d=\"M16 2v2\"/><path d=\"M17.915 22a6 6 0 0 0-12 0\"/><path d=\"M8 2v2\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/>",
+ "notebook-pen": "<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>",
+ "list-start": "<path d=\"M3 5h6\"/><path d=\"M3 12h13\"/><path d=\"M3 19h13\"/><path d=\"m16 8-3-3 3-3\"/><path d=\"M21 19V7a2 2 0 0 0-2-2h-6\"/>",
+ "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>",
+ "map-pinned": "<path d=\"M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0\"/><circle cx=\"12\" cy=\"8\" r=\"2\"/><path d=\"M8.714 14h-3.71a1 1 0 0 0-.948.683l-2.004 6A1 1 0 0 0 3 22h18a1 1 0 0 0 .948-1.316l-2-6a1 1 0 0 0-.949-.684h-3.712\"/>",
+ "badge-check": "<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m9 12 2 2 4-4\"/>",
+ "circle-plus": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>",
+ "ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>",
+ "layers-2": "<path d=\"M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74z\"/><path d=\"m20 14.285 1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845\"/>",
+ "navigation-2": "<polygon points=\"12 2 19 21 12 17 5 21 12 2\"/>",
+ "layout-template": "<rect width=\"18\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"9\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><rect width=\"5\" height=\"7\" x=\"16\" y=\"14\" rx=\"1\"/>"
+};
+
+</script>
+  <script>
+/* Editable A4 Word documents, assembled entirely in the browser. */
+(() => {
+  'use strict';
+
+  const encoder = new TextEncoder();
+  const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const decl = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const w = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const pkg = 'http://schemas.openxmlformats.org/package/2006';
+  const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+
+  function xml(value) {
+    return String(value ?? '')
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // OOXML uses half-points for text and twentieths of a point for geometry.
+  const fallback = new Map([
+    ['方正小标宋_GBK', '宋体'], ['方正黑体_GBK', '黑体'],
+    ['方正仿宋_GBK', '仿宋'], ['方正楷体_GBK', '楷体']
+  ]);
+  const fonts = new Set([...fallback.keys(), ...fallback.values()]);
+
+  function stylesFor(selection) {
+    const pick = (key, original) => fonts.has(selection?.[key]) ? selection[key] : original;
+    return {
+      Normal:   { name: 'Normal', font: pick('body', '方正仿宋_GBK'), size: 32, line: 560 },
+      Title:    { name: 'Title', font: pick('title', '方正小标宋_GBK'), size: 44, line: 594 },
+      Heading1: { name: 'heading 1', font: pick('heading', '方正黑体_GBK'), size: 32, line: 560, outline: 0 },
+      Heading2: { name: 'heading 2', font: pick('subheading', '方正楷体_GBK'), size: 32, line: 560, outline: 1, bold: true }
+    };
+  }
+
+  function fontXml(font) {
+    const alt = fallback.get(font);
+    return `<w:font w:name="${font}">${alt ? `<w:altName w:val="${alt}"/>` : ''}<w:charset w:val="86"/></w:font>`;
+  }
+
+  function runProps({font, size, bold}) {
+    return `<w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:eastAsia="${font}" w:cs="${font}" w:hint="eastAsia"/>
+      ${bold ? '<w:b/><w:bCs/>' : ''}<w:color w:val="000000"/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/>
+      <w:lang w:val="en-US" w:eastAsia="zh-CN"/></w:rPr>`;
+  }
+
+  function styleXml([id, style]) {
+    const base = id === 'Normal' ? '' : '<w:basedOn w:val="Normal"/>';
+    return `<w:style w:type="paragraph" w:styleId="${id}"${base ? '' : ' w:default="1"'}>
+      <w:name w:val="${style.name}"/>${base}<w:next w:val="Normal"/><w:qFormat/>
+      <w:pPr><w:widowControl/><w:kinsoku/><w:wordWrap/>
+        <w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:snapToGrid w:val="0"/>
+        <w:spacing w:before="0" w:after="0" w:line="${style.line}" w:lineRule="exact"/>
+        <w:jc w:val="${id === 'Title' ? 'center' : 'left'}"/>
+        ${style.outline === undefined ? '' : `<w:outlineLvl w:val="${style.outline}"/>`}
+      </w:pPr>${runProps(style)}</w:style>`;
+  }
+
+  function indentation(indent, hanging) {
+    // Word measures the left edge of later lines; the first line hangs to its left.
+    const first = Number.isFinite(indent) ? Math.max(0, indent) : 0;
+    const extra = Number.isFinite(hanging) ? Math.max(0, hanging) : 0;
+    if (!first && !extra) return '';
+    return `<w:ind w:left="${Math.round((first + extra) * 20)}" w:hanging="${Math.round(extra * 20)}"/>`;
+  }
+
+  function paragraph({role, text, keep, indent, hanging, lineHeight}, styles) {
+    const id = role === 'title' ? 'Title' : role === 'heading' ? 'Heading1' : role === 'subheading' ? 'Heading2' : 'Normal';
+    const isHeading = id !== 'Normal';
+    const content = role === 'spacer' ? '' : xml(text).split(/\r\n?|\n/)
+      .map(line => `<w:t xml:space="preserve">${line}</w:t>`).join('<w:br/>');
+    return `<w:p><w:pPr><w:pStyle w:val="${id}"/>${keep || isHeading ? '<w:keepNext/>' : ''}
+      ${isHeading ? '<w:keepLines/>' : ''}${role==='spacer' && lineHeight===14 ? '<w:spacing w:before="0" w:after="0" w:line="280" w:lineRule="exact"/>' : ''}${indentation(indent, hanging)}</w:pPr>
+      <w:r>${runProps(styles[id])}${content}</w:r></w:p>`;
+  }
+
+  function relationships(entries) {
+    return `${decl}<Relationships xmlns="${pkg}/relationships">${entries.map(([type, path], i) =>
+      `<Relationship Id="rId${i+1}" Type="${type}" Target="${path}"/>`).join('')}</Relationships>`;
+  }
+
+  function create(blocks, title, selection) {
+    const styles = stylesFor(selection);
+    const usedFonts = new Set(Object.values(styles).map(s => s.font));
+    return zip({
+      '[Content_Types].xml': `${decl}<Types xmlns="${pkg}/content-types">
+        <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+        <Default Extension="xml" ContentType="application/xml"/>
+        <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+        <Override PartName="/word/document.xml" ContentType="${mime}.main+xml"/>
+        <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+        <Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>
+        </Types>`,
+      '_rels/.rels': relationships([
+        [office + '/officeDocument', 'word/document.xml'],
+        [pkg + '/relationships/metadata/core-properties', 'docProps/core.xml']
+      ]),
+      'docProps/core.xml': `${decl}<cp:coreProperties xmlns:cp="${pkg}/metadata/core-properties"
+        xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${xml(title)}</dc:title></cp:coreProperties>`,
+      'word/_rels/document.xml.rels': relationships([
+        [office + '/styles', 'styles.xml'], [office + '/fontTable', 'fontTable.xml']
+      ]),
+      'word/fontTable.xml': `${decl}<w:fonts xmlns:w="${w}">${[...usedFonts].map(fontXml).join('')}</w:fonts>`,
+      'word/styles.xml': `${decl}<w:styles xmlns:w="${w}">${Object.entries(styles).map(styleXml).join('')}</w:styles>`,
+      'word/document.xml': `${decl}<w:document xmlns:w="${w}"><w:body>${blocks.map(block => paragraph(block, styles)).join('')}
+        <w:sectPr><w:pgSz w:w="11906" w:h="16838"/>
+        <w:pgMar w:top="2098" w:right="1474" w:bottom="1984" w:left="1587" w:header="851" w:footer="992" w:gutter="0"/>
+        </w:sectPr></w:body></w:document>`
+    });
+  }
+
+  // DOCX is a ZIP container. These small XML parts can be stored uncompressed.
+  const crcTable = Uint32Array.from({length: 256}, (_, n) => {
+    for (let bit = 0; bit < 8; bit++) n = (n >>> 1) ^ ((n & 1) ? 0xedb88320 : 0);
+    return n;
+  });
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (const b of bytes) crc = crcTable[(crc ^ b) & 255] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function zip(files) {
+    const data = [], directory = [];
+    let offset = 0, directorySize = 0;
+    const entries = Object.entries(files);
+    for (const [name, value] of entries) {
+      const path = encoder.encode(name), bytes = encoder.encode(value);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true); // UTF-8 names
+      local.setUint16(12, 33, true);   // 1980-01-01, minimum ZIP date
+      local.setUint32(14, crc32(bytes), true);
+      local.setUint32(18, bytes.length, true);
+      local.setUint32(22, bytes.length, true);
+      local.setUint16(26, path.length, true);
+      data.push(local, path, bytes);
+
+      const record = new DataView(new ArrayBuffer(46));
+      record.setUint32(0, 0x02014b50, true);
+      record.setUint16(4, 20, true);
+      new Uint8Array(record.buffer, 6, 26).set(new Uint8Array(local.buffer, 4));
+      record.setUint32(42, offset, true);
+      directory.push(record, path);
+      offset += local.byteLength + path.length + bytes.length;
+      directorySize += record.byteLength + path.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, entries.length, true);
+    end.setUint16(10, entries.length, true);
+    end.setUint32(12, directorySize, true);
+    end.setUint32(16, offset, true);
+    return new Blob([...data, ...directory, end], {type: mime});
+  }
+
+  window.TripWord = Object.freeze({create});
+})();
+
+</script>
+  <script>
+// Local PDF export. The artwork and the selectable text use the same line boxes.
+(() => {
+  'use strict';
+  const W = 595.3, H = 841.9, PX = 96 / 72, DPI = 288;
+  const round = n => Number(n.toFixed(4));
+  const hex = n => n.toString(16).padStart(2, '0');
+
+  function utf16(text) {
+    let result = '';
+    for (let i = 0; i < text.length; i++) {
+      result += text.charCodeAt(i).toString(16).padStart(4, '0');
+    }
+    return result;
+  }
+
+  // ASCII dictionaries and binary streams are kept separate so xref offsets
+  // stay byte-accurate without base64 conversions or a global string buffer.
+  function writer() {
+    const objects = [null];
+    const add = data => objects.push(data) - 1;
+    const stream = (dict, data) => {
+      const body = data instanceof Blob ? data : new Blob([data]);
+      return add(new Blob([`<< ${dict} /Length ${body.size} >>\nstream\n`, body, '\nendstream']));
+    };
+    function finish(pageIds, title) {
+      objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+      objects[2] = `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] >>`;
+      const info = add(`<< /Title <feff${utf16(title)}> >>`);
+      const chunks = [new Blob(['%PDF-1.7\n%', new Uint8Array([226, 227, 207, 211, 10])])];
+      let offset = chunks[0].size;
+      let table = `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+      for (let id = 1; id < objects.length; id++) {
+        table += String(offset).padStart(10, '0') + ' 00000 n \n';
+        const chunk = new Blob([id + ' 0 obj\n', objects[id], '\nendobj\n']);
+        chunks.push(chunk);
+        offset += chunk.size;
+      }
+      chunks.push(table, `trailer\n<< /Size ${objects.length} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${offset}\n%%EOF\n`);
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+    add(null);
+    add(null);
+    return { add, stream, finish };
+  }
+
+  // Type 3 glyphs are deliberately blank. Their advances come from the canvas
+  // and ToUnicode supplies the original text, including supplementary CJK.
+  // No font files need to be uploaded, redistributed, or opened by a PDF reader.
+  function textLayer(pdf) {
+    const fonts = [], symbols = new Map(), procs = new Map();
+    const first = 33;
+    function symbol(char, width) {
+      const key = char + '/' + width;
+      if (!symbols.has(key)) {
+        if (!fonts.length || fonts.at(-1).length >= 256 - first) fonts.push([]);
+        const font = fonts.length;
+        const code = first + fonts[font - 1].length;
+        fonts[font - 1].push({ char, width, code });
+        symbols.set(key, { font, code });
+      }
+      return symbols.get(key);
+    }
+    function line(ctx, { text, size, x, y, align, width }) {
+      if (!text) return '';
+      const measured = ctx.measureText(text).width / PX;
+      if (align === 'center') x += (width - measured) / 2;
+      let run = '', last = 0, units = 0;
+      for (const char of text) {
+        const advance = Math.round(ctx.measureText(char).width * 1000 / (size * PX));
+        const { font, code } = symbol(char, advance);
+        if (font !== last) {
+          if (last) run += '> Tj\n';
+          run += `/F${font} ${round(size)} Tf <`;
+          last = font;
+        }
+        run += hex(code);
+        units += advance;
+      }
+      if (!units || !measured) return '';
+      const scale = round(100000 * measured / (units * size));
+      return `BT 3 Tr ${scale} Tz 1 0 0 1 ${round(x)} ${round(H - y - size * 0.34)} Tm\n${run}> Tj ET\n`;
+    }
+    function resources() {
+      return fonts.map((glyphs, index) => {
+        const name = 'F' + (index + 1);
+        let map = '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n' +
+          '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n' +
+          `/CMapName /Trip${name} def\n/CMapType 2 def\n1 begincodespacerange\n<00> <ff>\nendcodespacerange\n`;
+        for (let i = 0; i < glyphs.length; i += 100) {
+          const batch = glyphs.slice(i, i + 100);
+          map += batch.length + ' beginbfchar\n';
+          for (const g of batch) map += `<${hex(g.code)}> <${utf16(g.char)}>\n`;
+          map += 'endbfchar\n';
+        }
+        map += 'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n';
+        const cmap = pdf.stream('', map);
+        const programs = glyphs.map(g => {
+          if (!procs.has(g.width)) procs.set(g.width, pdf.stream('', g.width + ' 0 d0\n'));
+          return `/g${g.code} ${procs.get(g.width)} 0 R`;
+        });
+        const font = pdf.add(`<< /Type /Font /Subtype /Type3 /Name /${name}
+/FontBBox [0 -160 1000 840] /FontMatrix [0.001 0 0 0.001 0 0]
+/FirstChar ${first} /LastChar ${first + glyphs.length - 1}
+/Widths [${glyphs.map(g => g.width).join(' ')}]
+/Encoding << /Type /Encoding /Differences [${first} ${glyphs.map(g => '/g' + g.code).join(' ')}] >>
+/CharProcs << ${programs.join(' ')} >> /Resources << >> /ToUnicode ${cmap} 0 R >>`);
+        return `/${name} ${font} 0 R`;
+      }).join(' ');
+    }
+    return { line, resources };
+  }
+
+  // For a black-on-white document a single channel preserves antialiasing.
+  // Reading small strips avoids retaining a second full-size RGBA surface.
+  async function image(pdf, ctx) {
+    const { width, height } = ctx.canvas;
+    const dict = `/Type /XObject /Subtype /Image /Width ${width} /Height ${height} /BitsPerComponent 8`;
+    if (typeof CompressionStream !== 'function') {
+      const jpg = await new Promise(resolve => ctx.canvas.toBlob(resolve, 'image/jpeg', 0.98));
+      if (!jpg || jpg.type !== 'image/jpeg') throw new Error('当前浏览器无法生成 PDF 图像');
+      return pdf.stream(dict + ' /ColorSpace /DeviceRGB /Filter /DCTDecode', jpg);
+    }
+    const gray = new Uint8Array(width * height);
+    for (let y = 0; y < height; y += 128) {
+      const { data } = ctx.getImageData(0, y, width, Math.min(128, height - y));
+      for (let i = 0, j = y * width; i < data.length; i += 4) {
+        gray[j++] = (77 * data[i] + 150 * data[i + 1] + 29 * data[i + 2]) >>> 8;
+      }
+    }
+    const compressed = new Blob([gray]).stream().pipeThrough(new CompressionStream('deflate'));
+    return pdf.stream(dict + ' /ColorSpace /DeviceGray /Filter /FlateDecode', await new Response(compressed).blob());
+  }
+
+  async function create(pages, title = '出差方案') {
+    if (!pages.length) throw new Error('请先填写出差方案');
+    await document.fonts?.ready;
+    const pdf = writer(), layer = textLayer(pdf);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * DPI / 72);
+    canvas.height = Math.round(H * DPI / 72);
+    const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+    if (!ctx) throw new Error('当前浏览器无法创建 PDF 画布');
+    const entries = [];
+    try {
+      ctx.scale(canvas.width / (W * PX), canvas.height / (H * PX));
+      ctx.textBaseline = 'middle';
+      for (const lines of pages) {
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, W * PX + 1, H * PX + 1);
+        ctx.fillStyle = '#000';
+        let content = `q ${W} 0 0 ${H} 0 0 cm /PageImage Do Q\n`;
+        for (const line of lines) {
+          const { text, x, y, width, size, font, weight, align } = line;
+          if (!text) continue;
+          const center = align === 'center';
+          ctx.font = `${weight || 400} ${size * PX}px ${font}`;
+          ctx.textAlign = center ? 'center' : 'left';
+          ctx.fillText(text, (center ? x + width / 2 : x) * PX, y * PX);
+          content += layer.line(ctx, line);
+        }
+        entries.push({ imageId: await image(pdf, ctx), contentId: pdf.stream('', content) });
+      }
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
+    const fontId = pdf.add('<< ' + layer.resources() + ' >>');
+    const pageIds = entries.map(({ imageId, contentId }) =>
+      pdf.add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}]
+/Resources << /XObject << /PageImage ${imageId} 0 R >> /Font ${fontId} 0 R >>
+/Contents ${contentId} 0 R >>`));
+    return pdf.finish(pageIds, title);
+  }
+
+  window.TripPDF = Object.freeze({ create });
+})();
+
+</script>
+  <script>
+// The editor, PDF and editable Word export share this document structure.
+(() => {
+  'use strict';
+  const PX = 96/72, W = 595.3, H = 841.9, X = 79.35, TOP = 104.9, COL = W-X-73.7;
+  const defaultFonts = { title:'方正小标宋_GBK', heading:'方正黑体_GBK', subheading:'方正楷体_GBK', body:'方正仿宋_GBK' };
+  const families = {
+    '方正小标宋_GBK': ['FZXiaoBiaoSong-B05','FZXBSK--GBK1-0','方正小标宋简体','FZXiaoBiaoSong-B05S'],
+    '方正黑体_GBK': ['FZHei-B01','FZHTK--GBK1-0'],
+    '方正仿宋_GBK': ['FZFangSong-Z02','FZFSK--GBK1-0'],
+    '方正楷体_GBK': ['FZKai-Z03','FZKTK--GBK1-0'],
+    '宋体':['SimSun'], '黑体':['SimHei'], '仿宋':['FangSong','STFangsong'], '楷体':['KaiTi','STKaiti']
+  };
+  const ctx = document.createElement('canvas').getContext('2d');
+  const stack = names => names.map(n => '"'+n+'"').join(',');
+  function fontFor(name) {
+    const list = [name,...families[name]];
+    const test = '出差方案012MNal';
+    const available = ['serif','monospace'].some(base => {
+      ctx.font='32px '+base;
+      const bare=ctx.measureText(test).width;
+      ctx.font='32px '+stack(list)+','+base;
+      return Math.abs(bare-ctx.measureText(test).width)>.1;
+    });
+    const black = name.includes('黑'), title = name.includes('标宋');
+    const fallback = black ? '"SimHei","PingFang SC","Microsoft YaHei",sans-serif'
+      : name.includes('楷') ? '"KaiTi","STKaiti","Kaiti SC","Songti SC",serif'
+      : title || name==='宋体' ? '"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif'
+      : '"FangSong","STFangsong","Songti SC","SimSun","Noto Serif CJK SC",serif';
+    return { font:stack(list)+','+fallback, weight:available ? 400 : title ? 700 : black ? 600 : 400, available };
+  }
+  const fallbackText = '根据实际情况灵活选择回程方式和班次';
+  const cn = '零一二三四五六七八九';
+  function indexText(n) {
+    if (n<10) return cn[n];
+    if(n<100) return (n<20?'':cn[Math.floor(n/10)])+'十'+(n%10 ? cn[n%10] : '');
+    return String(n);
+  }
+  function dateText(date) {
+    if (!date) return '';
+    const [y,m,d]=date.split('-').map(Number);
+    return y+'年'+m+'月'+d+'日（星期'+'日一二三四五六'[new Date(y,m-1,d).getDay()]+'）';
+  }
+  function titleOf(p) {
+    const middle=p.subject.trim();
+    return middle ? p.prefix+middle+p.suffix : '出差方案';
+  }
+  // Use a single section model for the editor, preview, PDF and Word.
+  const stages = [
+    { type:'out', label:'去程安排', icon:'plane-takeoff', action:'添加去程' },
+    { type:'work', label:'工作安排', icon:'briefcase-business', action:'添加工作事项' },
+    { type:'back', label:'返程安排', icon:'plane-landing', action:'添加返程' }
+  ];
+  function sections(items) {
+    let count=0;
+    return stages.map(stage=>{
+      const rows=[];
+      items.forEach((v,index)=>{if(v.type===stage.type)rows.push({v,index});});
+      const title=(rows.length?indexText(++count)+'、':'')+stage.label;
+      return {...stage,title,rows};
+    });
+  }
+  function describe(p) {
+    const blocks=[];
+    function add(role,text,keep=false,indent=0,hanging=0){
+      blocks.push({role,text,keep,indent,hanging});
+    }
+    add('title',titleOf(p),true);
+    add('spacer','',true);
+    add('people','出行人员：'+(p.people.join('、') || '待定'));
+    for(const section of sections(p.items)) {
+      if(!section.rows.length)continue;
+      add('heading',section.title,true);
+      section.rows.forEach(({v},i)=>{
+        const time=[v.time,v.end].filter(Boolean).join('—');
+        const when=(dateText(v.date)||'待定')+(time?' '+time:'');
+        const marker='（'+indexText(i+1)+'）';
+        if(section.type==='work') {
+          const lines=v.note.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
+          const place=v.place.trim();
+          add('subheading',marker+(v.name.trim()||'工作事项'),true,16);
+          add('body','时间：'+when,!!(place||lines.length),16,48);
+          if(place)add('body','地点：'+place,!!lines.length,16,48);
+          lines.forEach((line,j)=>{
+            if(j===0)add('body','内容：'+line,false,16,48);
+            else add('body',line,false,64);
+          });
+        } else {
+          const route=(v.from.trim()||'出发地待定')+'—'+(v.to.trim()||'目的地待定');
+          const multiple=section.rows.length>1;
+          const inset=multiple?16:0;
+          if(multiple)add('subheading',marker+route,true,inset);
+          else add('body','出行路线：'+route,true,0,80);
+          add('body','出行时间：'+when,true,inset,80);
+          const mode=v.mode==='待定'?'':v.mode==='其他'?(v.customMode||'').trim()||'其他':v.mode;
+          const number=v.number.trim()||fallbackText;
+          add('body','交通方式：'+(mode?mode+'，':'')+number,false,inset,80);
+        }
+      });
+    }
+    return blocks;
+  }
+
+  // Preserve punctuation and Latin words on Chinese line breaks where possible.
+  const forbiddenStart=/^[，。、；：！？）》】」』”’…,.!?;:)]/u;
+  const forbiddenEnd=/[（《【「『“‘(]$/u;
+  const western=/[A-Za-z0-9]/;
+  const measure=text=>ctx.measureText(text).width/PX;
+  const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'grapheme'}):null;
+  const characters=s=>segmenter?Array.from(segmenter.segment(s),v=>v.segment):Array.from(s);
+  function wrap(text,firstWidth,title=false,hanging=0) {
+    const lines=[];
+    for(const raw of text.split('\n')){
+      const chars=characters(raw);
+      if(!chars.length) {lines.push('');continue;}
+      let start=0;
+      while(start<chars.length) {
+        const width=firstWidth-(lines.length?hanging:0);
+        const part=end=>chars.slice(start,end).join('');
+        let end=start+1;
+        while(end<chars.length && measure(part(end+1))<=width-.2) end++;
+        if(end<chars.length) {
+          if(title && start===0 && measure(raw)<=width*1.92) {
+            // Prefer a two-line title of similar lengths with a meaningful break.
+            let best=end, cost=Infinity;
+            for(let b=1;b<=end;b++){
+              const a=part(b),next=chars.slice(b).join('');
+              const w=measure(next);
+              if(w>width-1||forbiddenStart.test(next)||forbiddenEnd.test(a))continue;
+              const penalty= Math.abs(w-measure(a))+(w>measure(a)?18:0)
+                 -(/项目$|公司$|集团$|大学$|工作$|交流$|参加$|开展$/.test(a)?30:0)
+                 -(/^(开展|参加|进行|集成|调研|合作|洽谈|技术|培训)/.test(next)?23:0)
+                 +(western.test(chars[b-1])&&western.test(chars[b])?200:0);
+              if(penalty<cost){cost=penalty;best=b;}
+            }
+            end=best;
+          }
+          let split=end;
+          while(split>start+1 && (forbiddenStart.test(chars[split])||forbiddenEnd.test(chars[split-1])))split--;
+          if (western.test(chars[split-1]) && western.test(chars[split])){
+            let j=split;
+            while(j>start&&western.test(chars[j-1]))j--;
+            if(j>start && split-j<15) split=j;
+          }
+          end=split;
+        }
+        lines.push(part(end).trimEnd());
+        start=end;
+        while(start<chars.length && chars[start]===' ') start++;
+      }
+    }
+    return lines;
+  }
+  function compose(plan) {
+    const blocks=describe(plan), pages=[[]];
+    const specs=Object.fromEntries(Object.entries(plan.fonts).map(([role,n])=>[role,fontFor(n)]));
+    const groups=blocks.map(block=>{
+      const role=block.role;
+      const title=role==='title', size=title?22:16, step=title?29.7:28;
+      const spec=specs[role]||specs.body;
+      const font=spec.font, weight=role==='subheading'?700:spec.weight;
+      const {indent,hanging}=block;
+      ctx.font=weight+' '+(size*PX)+'px '+font;
+      const lines=wrap(block.text,COL-indent,title,hanging);
+      if(title)block.text=lines.join('\n');
+      return {lines,step,keep:block.keep,indent,hanging,format:{role,font,weight,size,align:title?'center':'left'}};
+    });
+    let y=TOP;
+    const bottom=H-99.2, next=()=>{pages.push([]);y=TOP;};
+    // A half-line spacer can keep the return leg on page one without
+    // changing any text, body line height, font size or page margin.
+    const used=groups.reduce((h,g)=>h+g.step*g.lines.length,0);
+    if(used>bottom-TOP && used-14<=bottom-TOP){
+      const spacer=blocks.findIndex(b=>b.role==='spacer');
+      groups[spacer].step=blocks[spacer].lineHeight=14;
+    }
+    groups.forEach((g,i)=>{
+      const length=g.lines.length;
+      let need=g.step*length;
+      for(let k=i;groups[k].keep&&k+1<groups.length;k++) {
+        const n=groups[k+1];
+        need+=n.step*Math.min(n.lines.length,n.keep?3:2);
+      }
+      if(y>TOP && y+need>bottom && need<bottom-TOP) next();
+      for(let j=0;j<length;j++){
+        if(y+g.step>bottom || (length-j===2&&y+g.step*2>bottom))next();
+        const text=g.lines[j];
+        const offset=g.indent+(j?g.hanging:0);
+        if(text)pages.at(-1).push({...g.format,text,x:X+offset,width:COL-offset,y:y+g.step/2});
+        y+=g.step;
+      }
+    });
+    return {title:titleOf(plan),blocks,pages};
+  }
+  window.TripDocument={compose,sections,stages,indexText,defaultFonts,fontFor,fontNames:Object.keys(families),W,H,PX,dateText,fallbackText};
+})();
+
+</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = (s,root=document)=>root.querySelector(s);
+  const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+  const {compose,defaultFonts,fontFor,fontNames,W,H,PX,sections,stages,fallbackText}=TripDocument;
+  const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icon = k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+(tripIcons[k]||'')+'</svg>';
+  $$('[data-icon]').forEach(el=>{el.outerHTML=icon(el.dataset.icon);});
+  const button=(action,k,title,extra='')=>'<button class="icon-btn" data-action="'+action+'" title="'+title+'" aria-label="'+title+'" '+extra+'>'+icon(k)+'</button>';
+  const modes={'飞机':'plane','高铁':'train-front','汽车':'car-front','其他':'ellipsis','待定':'clock-3'};
+  const storageKey='xingjian-v1:'+location.pathname;
+  const popup=$('#popup'),modal=$('#dialog'), editor=$('.editor'), stage=$('.stage'), viewport=$('#viewport');
+  const today=()=>{
+    const d=new Date();
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  };
+  const item=(type,obj={})=>({type,from:'',to:'',date:'',time:'',end:'',mode:'待定',customMode:'',number:'',name:'',place:'',note:'',...obj});
+  const fresh=()=>({prefix:'关于',subject:'',suffix:'的出差方案',people:[],fonts:{...defaultFonts},
+    items:[item('out',{date:today()}),item('back')]});
+  // DEMO-BEGIN
+  function example(){
+    return {...fresh(), subject:'赴上海开展智能制造项目技术交流', people:['李明','陈晓'],
+      items:[
+        item('out',{from:'无锡',to:'上海',date:'2027-03-16',time:'08:30',mode:'高铁',number:'G7101 无锡东—上海虹桥'}),
+        item('work',{name:'智能制造项目技术交流',date:'2027-03-16',time:'10:00',end:'11:30',place:'上海市浦东新区',note:'与项目组确认集成需求，讨论实施方案。'}),
+        item('work',{name:'生产现场调研',date:'2027-03-16',time:'14:00',end:'16:30',place:'上海市闵行区',note:'核对现场设备及接口条件，明确后续工作安排。'}),
+        item('back',{from:'上海',to:'无锡',date:'2027-03-16'})
+      ]};
+  }
+  // DEMO-END
+  // Migrate saved v1 itineraries without changing their storage location.
+  function restore(){
+    try {
+      const p=JSON.parse(localStorage.getItem(storageKey));
+      if(!p || !Array.isArray(p.items)||!Array.isArray(p.people))return example();
+      const fonts={...defaultFonts};
+      for(const k of Object.keys(fonts))if(fontNames.includes(p.fonts?.[k]))fonts[k]=p.fonts[k];
+      let pastWork=false;
+      const items=p.items.map(row=>{
+        if(row.type==='work'||row.type==='back')pastWork=true;
+        const type=row.type==='trip'?(pastWork?'back':'out'):row.type;
+        if(!stages.some(s=>s.type===type))throw Error('无法识别的行程类型');
+        return item(type,{...row,type});
+      });
+      return {...p,fonts,items:sections(items).flatMap(s=>s.rows.map(r=>r.v))};
+    }catch{return example();}
+  }
+  let plan=restore(),expanded=new Set(),zoom=0,current,saveTimer,toastTimer,toastUndo;
+  let popContext=null, pendingFrame=0;
+  const fmtDate=d=>d?esc(d.replace(/-/g,'/')):'';
+  function toast(text,undo){
+    const el=$('#toast');
+    clearTimeout(toastTimer); toastUndo=undo;
+    el.innerHTML=icon('circle-check')+esc(text)+(undo?'<button data-action="undo">撤销</button>':'');
+    el.hidden=false;
+    toastTimer=setTimeout(()=>{el.hidden=true;toastUndo=null;},undo?6500:3200);
+  }
+  function save(){
+    clearTimeout(saveTimer);saveTimer=0;
+    try {localStorage.setItem(storageKey,JSON.stringify(plan));$('#save-state').textContent='已保存到本机';}
+    catch{$('#save-state').textContent='浏览器未保存草稿';}
+  }
+  function changed(){
+    if(!pendingFrame)pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;preview();});
+    clearTimeout(saveTimer); saveTimer=setTimeout(save,180);
+  }
+  window.addEventListener('pagehide',()=>{if(saveTimer)save();});
+  function renderTags(){
+    $('#tags').innerHTML=plan.people.map((n,i)=>'<span class="tag">'+esc(n)+button('remove-person','x','移除'+esc(n),'data-index="'+i+'"')+'</span>').join('');
+    $('#traveler').placeholder=plan.people.length?'输入姓名后回车':'输入姓名，按回车或逗号添加';
+  }
+  function commitPerson(){
+    const input=$('#traveler'), value=input.value.trim();
+    if(!value){input.value=''; return;}
+    plan.people=[...new Set([...plan.people,...value.split(/[,，、;；\n]+/).map(s=>s.trim()).filter(Boolean)])];
+    input.value='';renderTags();changed();
+  }
+  $('#traveler').addEventListener('keydown',e=>{
+    if(e.isComposing||e.keyCode===229)return;
+    if(['Enter',',','，','、',';','；'].includes(e.key)){e.preventDefault();commitPerson();}
+    if(e.key==='Backspace'&&!e.target.value){plan.people.pop();renderTags();changed();}
+  });
+  $('#traveler').addEventListener('blur',commitPerson);
+  $('#traveler').addEventListener('compositionend',e=>{if(/[,，、;；]$/.test(e.target.value))commitPerson();});
+  $('#people').addEventListener('click',e=>{if(!e.target.closest('button'))$('#traveler').focus();});
+  function summary(v){
+    if(v.type==='work')return esc(v.name.trim()||'未命名工作事项');
+    return esc(v.from.trim()||'出发地待定')+icon('arrow-right')+esc(v.to.trim()||'目的地待定');
+  }
+  function when(v){
+    const d=v.date?v.date.slice(5).replace('-','月')+'日':'日期待定';
+    const extra=v.type==='work'?v.place.trim():v.mode;
+    return esc([d,[v.time,v.end].filter(Boolean).join('–'),extra==='待定'?'':extra].filter(Boolean).join('  ·  '));
+  }
+  function field(k,label,v,placeholder='',extra=''){
+    const max=k==='number'?240:120;
+    return '<label class="field"><span>'+label+'</span><input class="control" data-key="'+k+'" value="'+esc(v[k])+'" placeholder="'+placeholder+'" autocomplete="off" maxlength="'+max+'" '+extra+'></label>';
+  }
+  function dateField(v){
+    return '<label class="field date"><span>日期</span><div class="picker control">'+icon('calendar-days')+
+      '<span class="picker-label">'+(fmtDate(v.date)||'选择日期')+'</span><input type="date" aria-label="日期" data-key="date" value="'+esc(v.date)+'" min="1900-01-01" max="9999-12-31"></div></label>';
+  }
+  function timeField(v,key,label){
+    return '<label class="field time"><span>'+label+'<em>选填</em></span><div class="picker control">'+icon('clock-3')+
+      '<span class="picker-label">'+(esc(v[key])||'选择时间')+'</span><input type="time" data-key="'+key+'" aria-label="'+label+'" value="'+esc(v[key])+'">'+
+      (v[key]?button('clear-time','x','清空'+label,'data-key="'+key+'"'):'')+'</div></label>';
+  }
+  const numberHint=v=>v.mode==='飞机'?'如 MU1234':v.mode==='高铁'?'如 G1234':'填写班次或交通安排';
+  function fields(v,i){
+    if(v.type==='work')return field('name','事项名称',v,'如 项目需求沟通')+
+      dateField(v)+'<div class="cols">'+timeField(v,'time','开始时间')+timeField(v,'end','结束时间')+'</div>'+
+      field('place','工作地点<em>选填</em>',v,'填写地点或具体地址')+
+      '<label class="field"><span>工作内容<em>选填</em></span><textarea class="control" rows="3" data-key="note" maxlength="5000" placeholder="填写工作安排，支持换行">'+esc(v.note)+'</textarea></label>';
+    return '<div class="cities cols">'+field('from','出发地',v,'选择或输入','data-city')+button('swap','arrow-right-left','交换出发地与目的地')+field('to','目的地',v,'选择或输入','data-city')+'</div>'+
+      '<div class="cols datetime">'+dateField(v)+timeField(v,'time','出发时间')+'</div>'+
+      '<div class="field"><span>交通方式</span><div class="modes" role="group" aria-label="交通方式">'+Object.entries(modes).map(([mode,k])=>
+        '<button data-action="mode" data-mode="'+mode+'" aria-pressed="'+(v.mode===mode)+'">'+icon(k)+'<span>'+mode+'</span></button>').join('')+'</div></div>'+
+      '<div class="custom-mode" '+(v.mode==='其他'?'':'hidden')+'>'+field('customMode','其他交通方式',v,'如 自驾、轮船、城际列车')+'</div>'+
+      field('number','交通班次<span class="number-desc" '+(v.mode==='待定'?'':'hidden')+'>或交通安排</span><em>选填</em>',v,numberHint(v))+
+      '<p class="hint" '+(v.number.trim()?'hidden':'')+'>留空时自动填写“'+fallbackText+'”</p>';
+  }
+  function card(v,i){
+    const open=expanded.has(i);
+    const siblings=plan.items.filter(t=>t.type===v.type);
+    const number=siblings.indexOf(v)+1;
+    const kind=stages.find(s=>s.type===v.type);
+    const prefix=v.type==='work'||siblings.length>1?String(number).padStart(2,'0'):icon(kind.icon);
+    return '<article class="card '+v.type+(open?' open':'')+'" data-idx="'+i+'"><div class="card-head">'+
+      '<button class="toggle" data-action="toggle" aria-expanded="'+open+'"><span class="kind-icon">'+prefix+'</span>'+
+      '<span class="card-copy"><span class="summary">'+summary(v)+'</span><span class="when">'+when(v)+'</span></span></button>'+
+      button('more','ellipsis',v.type==='work'?'事项操作':'行程操作')+
+      button('toggle',open?'chevron-up':'chevron-down',open?'收起':'展开')+'</div>'+
+      (open?'<div class="card-body">'+fields(v,i)+'</div>':'')+'</article>';
+  }
+  function renderCards(){
+    $('#cards').innerHTML=sections(plan.items).map(({type,title,action,rows})=>{
+      const add='<button data-action="append" data-type="'+type+'" class="'+(rows.length?'link':'add-more')+'">'+icon('plus')+action+'</button>';
+      if(!rows.length)return add;
+      return '<section class="group group-'+type+'" aria-label="'+title+'">'+
+        '<div class="section-heading"><h3>'+title+'</h3>'+add+'</div>'+
+        rows.map(({v,index})=>card(v,index)).join('')+'</section>';
+    }).join('');
+  }
+  function render(){
+    $('#subject').value=plan.subject;$('#prefix').textContent=plan.prefix;$('#suffix').textContent=plan.suffix;
+    renderTags();renderCards();preview();save();
+  }
+  function fitZoom(){
+    const available=viewport.clientWidth||window.innerWidth;
+    const gap=available<560?26:available<740?68:120;
+    return Math.max(.24,Math.min(.95,Math.floor((available-gap)/(W*PX)*20)/20));
+  }
+  function resizePaper(){
+    if(!viewport.clientWidth)return;
+    const scale=zoom||fitZoom(),width=scale*W*PX,height=scale*H*PX;
+    stage.style.setProperty('--paper-width',width+'px');
+    stage.style.setProperty('--paper-height',height+'px');
+    stage.style.setProperty('--zoom',scale);
+    $('.scale').textContent=Math.round(scale*100)+'%';
+    $('[data-action="out"]').disabled=scale<=.25;
+    $('[data-action="in"]').disabled=scale>=1.8;
+  }
+  function preview(){
+    current=compose(plan);
+    $('#count').textContent='A4 · '+current.pages.length+' 页';
+    const pages=document.createDocumentFragment();
+    current.pages.forEach((page,i)=>{
+      const sheet=document.createElement('article'), paper=document.createElement('div');
+      sheet.className='sheet';sheet.setAttribute('aria-label','第 '+(i+1)+' 页');paper.className='paper';
+      for(const line of page){
+        const p=document.createElement('div');
+        p.textContent=line.text;
+        p.dataset.role=line.role;
+        if(line.role==='heading'||line.role==='subheading'){
+          p.setAttribute('role','heading');
+          p.setAttribute('aria-level',line.role==='heading'?1:2);
+        }
+        Object.assign(p.style,{left:line.x*PX+'px',top:line.y*PX+'px',width:line.width*PX+'px',font:line.weight+' '+(line.size*PX)+'px/1 '+line.font,textAlign:line.align});
+        paper.append(p);
+      }
+      sheet.append(paper);pages.append(sheet);
+    });
+    $('#pages').replaceChildren(pages);resizePaper();
+    const dates=plan.items.map(x=>x.date).filter(Boolean);
+    let warning='';
+    if(dates.some((d,i)=>i&&d<dates[i-1])) warning='有行程日期早于上一项，请核对行程顺序。';
+    if(plan.items.some(v=>v.type==='work'&&v.time&&v.end&&v.end<v.time))warning='有活动的结束时间早于开始时间，请核对。';
+    let note=$('#date-warning');
+    if(!note){note=document.createElement('p');note.id='date-warning';note.setAttribute('role','status');$('#cards').before(note);}
+    note.textContent=warning;note.hidden=!warning;
+  }
+  new ResizeObserver(resizePaper).observe(viewport);
+  function update(i,k,value){
+    const v=plan.items[i],before=v[k];
+    v[k]=value;
+    if(v.type==='back'&&['from','to'].includes(k))v['fixed_'+k]=true;
+    if(v.type==='out'&&['from','to'].includes(k)){
+      const out=plan.items.filter(t=>t.type==='out'),back=plan.items.filter(t=>t.type==='back');
+      const key=k==='from'?'to':'from';
+      const link=k==='from'?back.at(-1):back[0];
+      if(link&&v===(k==='from'?out[0]:out.at(-1))&&!link['fixed_'+key]&&link[key]===before){
+        link[key]=value;
+        const target=$('[data-idx="'+plan.items.indexOf(link)+'"]');
+        const input=$('[data-key="'+key+'"]',target);
+        if(input)input.value=value;
+        $('.summary',target).innerHTML=summary(link);
+      }
+    }
+    const row=$('[data-idx="'+i+'"]');
+    $('.summary',row).innerHTML=summary(v);
+    $('.when',row).textContent=when(v);
+    changed();
+  }
+  editor.addEventListener('input',e=>{
+    const el=e.target,k=el.dataset.key;
+    if(el.id==='subject'){plan.subject=el.value.replace(/[\r\n]+/g,'');changed();return;}
+    if(el.id==='traveler'&&!e.isComposing&&/[,，、;；]$/.test(el.value)){commitPerson();return;}
+    if(!k)return;
+    const c=el.closest('.card'),i=Number(c.dataset.idx);
+    update(i,k,el.value);
+    if(el.hasAttribute('data-city')&&!e.isComposing)cityList(el,true);
+    if(el.type==='date'||el.type==='time'){
+      const container=el.parentNode;
+      $('.picker-label',container).textContent=el.type==='date'?(fmtDate(el.value)||'选择日期'):(el.value||'选择时间');
+      if(el.type==='time'){
+        $('button',container)?.remove();
+        if(el.value)container.insertAdjacentHTML('beforeend',button('clear-time','x','清空时间','data-key="'+k+'"'));
+      }
+    }
+    if(k==='number')$('.hint',c).hidden=!!el.value.trim();
+  });
+  editor.addEventListener('click',e=>{
+    if(e.target.matches('input[type=date],input[type=time]')){
+      try{e.target.showPicker?.();}catch{}
+    }
+  });
+  function hidePopup(){
+    popup.hidden=true;popContext=null;
+  }
+  function showPopup(anchor,kind,html,i){
+    popContext={anchor,kind,i};
+    popup.className=kind;popup.innerHTML=html;popup.hidden=false;
+    positionPopup();
+  }
+  function positionPopup(){
+    if(!popContext)return;
+    const {anchor,kind}=popContext;
+    const r=anchor.getBoundingClientRect(), pw=popup.offsetWidth, ph=popup.offsetHeight;
+    if(r.bottom<editor.getBoundingClientRect().top || r.top>innerHeight){hidePopup();return;}
+    const x=kind==='cities-popup'?r.left:r.right-pw;
+    const y=r.bottom+ph+10>innerHeight&&r.top>ph+10?r.top-ph-7:r.bottom+7;
+    popup.style.left=Math.max(10,Math.min(innerWidth-pw-10,x))+'px';
+    popup.style.top=Math.max(8,Math.min(innerHeight-ph-8,y))+'px';
+  }
+  const cities='无锡 上海 北京 广州 深圳 惠州 杭州 南京 苏州 常州 宁波 武汉 成都 西安 重庆 合肥 济南 青岛 长沙 厦门 东莞 佛山 天津 南通 郑州 南昌 昆明 福州 珠海 大连 沈阳 哈尔滨 长春 贵阳 海口 温州 金华 宁德 嘉兴 徐州 南宁 烟台 泰州 香港 澳门 台北 石家庄 太原 兰州 西宁 乌鲁木齐 呼和浩特 银川 拉萨'.split(' ');
+  function cityList(el,filter=false){
+    const i=Number(el.closest('.card').dataset.idx);
+    const q=filter?el.value.trim():'';
+    const choices=cities.filter(c=>c.includes(q)).slice(0,15);
+    if(!choices.length) {hidePopup();return;}
+    showPopup(el,'cities-popup','<p>'+(q?'匹配城市':'常用城市')+'<small>也可直接输入</small></p><div>'+choices.map(c=>'<button data-action="city" data-value="'+c+'">'+c+'</button>').join('')+'</div>',i);
+  }
+  editor.addEventListener('focusin',e=>{if(e.target.hasAttribute('data-city'))cityList(e.target);});
+  editor.addEventListener('compositionend',e=>{if(e.target.hasAttribute('data-city'))cityList(e.target,true);});
+  function menuEntry(a,k,name,disabled=false){
+    return '<button data-action="'+a+'" '+(disabled?'disabled':'')+'>'+icon(k)+name+'</button>';
+  }
+  function appendIndex(type){
+    const order=stages.map(s=>s.type);
+    const later=plan.items.findIndex(t=>order.indexOf(t.type)>order.indexOf(type));
+    return later<0?plan.items.length:later;
+  }
+  function insert(type,index,copy){
+    const first=plan.items.find(v=>v.type==='out');
+    const last=plan.items.slice(0,index).reverse().find(v=>v.type!=='work');
+    const d=plan.items[index-1]?.date||today();
+    const v=copy?{...copy}:item(type,{date:d,
+      from:type!=='work'?last?.to||'':'',to:type==='back'?first?.from||'':''});
+    plan.items.splice(index,0,v);expanded=new Set([index]);renderCards();changed();
+    const target=$('[data-idx="'+index+'"]');
+    target.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+  function showDialog(title,html,actions){
+    hidePopup();
+    modal.innerHTML='<div class="dialog-head"><h2 id="dialog-title">'+title+'</h2>'+button('close','x','关闭')+'</div>'+html+'<div class="dialog-footer">'+actions+'</div>';
+    modal.showModal();
+  }
+  const dialogBtn=(action,label,cls='')=>'<button class="btn '+cls+'" data-action="'+action+'">'+label+'</button>';
+  function settings(){
+    const roles={title:'文档标题',heading:'一级标题',subheading:'二级标题',body:'正文'};
+    const fields=Object.entries(roles).map(([k,name])=>'<label class="font-row"><span>'+name+'<small>'+(k==='title'?'22 磅':k==='subheading'?'16 磅 加粗':'16 磅')+'</small></span>'+
+      '<select class="control" id="font-'+k+'">'+fontNames.map(n=>'<option '+(n===plan.fonts[k]?'selected':'')+' value="'+n+'">'+n+'</option>').join('')+'</select></label>').join('');
+    showDialog('模板设置','<div class="cols">'+
+      '<label class="field"><span>标题前缀</span><input class="control" maxlength="12" id="pre" value="'+esc(plan.prefix)+'"></label>'+
+      '<label class="field"><span>标题后缀</span><input class="control" maxlength="18" id="post" value="'+esc(plan.suffix)+'"></label></div>'+
+      '<div class="font-settings">'+fields+'</div><p class="explanation" id="font-tip"></p>',
+      dialogBtn('reset-fonts','恢复模板','subtle')+dialogBtn('save-fonts','应用设置','primary'));
+    updateFontTip();
+  }
+  function updateFontTip(){
+    const selected=$$('select',modal).map(el=>el.value);
+    const missing=[...new Set(selected.filter(name=>!fontFor(name).available))];
+    $('#font-tip').textContent=(missing.length?'浏览器未检测到'+missing.join('、')+'，预览和 PDF 将采用替代字体。':'预览和 PDF 使用本机字体。')+'Word 保留所选字体名称。清空标题前后缀可自由填写完整标题。';
+  }
+  modal.addEventListener('change',()=>{if($('#font-tip'))updateFontTip();});
+  function switchView(preview){
+    document.body.classList.toggle('view-preview',preview);
+    $('[data-action="edit"]').setAttribute('aria-selected',!preview);
+    $('[data-action="preview"]').setAttribute('aria-selected',preview);
+    resizePaper();
+  }
+  function expand(){
+    const full=document.body.classList.toggle('expanded');
+    const btn=$('[data-action="expand"]');
+    btn.innerHTML=icon(full?'minimize':'maximize');
+    btn.title=full?'退出全屏':'全屏预览';btn.setAttribute('aria-label',btn.title);
+    zoom=0;resizePaper();
+  }
+  function loadPlan(p){
+    plan=p;expanded=new Set(p.subject?[]:[0]);$('#traveler').value='';render();switchView(false);
+    editor.scrollTop=viewport.scrollTop=0;
+  }
+  async function download(type,btn){
+    commitPerson();preview();save();
+    const snap=current, fonts={...plan.fonts};
+    const old=btn.innerHTML;btn.disabled=true;
+    btn.innerHTML=icon('loader-circle')+'<span>生成中</span>';
+    try{
+      const blob=await(type==='word'?TripWord.create(snap.blocks,snap.title,fonts):TripPDF.create(snap.pages,snap.title));
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(blob);
+      link.download=snap.title.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,70)+(type==='word'?'.docx':'.pdf');
+      document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      toast((type==='word'?'Word':'PDF')+' 文件已生成');
+    }catch(e){
+      console.error(e);toast('导出失败，请使用新版浏览器重试');
+    }finally{btn.disabled=false;btn.innerHTML=old;}
+  }
+  document.addEventListener('pointerdown',e=>{
+    if(!popContext)return;
+    if(popup.contains(e.target)){if(e.target.closest('button'))e.preventDefault();return;}
+    if(!popContext.anchor.contains(e.target))hidePopup();
+  });
+  document.addEventListener('focusin',e=>{
+    if(popContext&&!popup.contains(e.target)&&popContext.anchor!==e.target)hidePopup();
+  });
+  editor.addEventListener('scroll',positionPopup,{passive:true});
+  window.addEventListener('resize',hidePopup);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      if(popContext)hidePopup();
+      else if(!modal.open&&document.body.classList.contains('expanded'))expand();
+    }
+    if(e.isComposing||e.keyCode===229)return;
+    if(e.target.hasAttribute('data-city')){
+      if(e.key==='Enter'){e.preventDefault();hidePopup();e.target.blur();}
+      if(e.key==='ArrowDown'&&popContext){e.preventDefault();$('button',popup)?.focus();}
+    }
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-action]');
+    if(!b){if(e.target.hasAttribute('data-city'))cityList(e.target);return;}
+    const action=b.dataset.action,ctx=popContext;
+    let i=popup.contains(b)?ctx?.i:Number(b.closest('.card')?.dataset.idx);
+    const v=plan.items[i];
+    hidePopup();
+    if(ctx?.anchor===b&&action==='more')return;
+    switch(action){
+      case 'edit':case 'preview':switchView(action==='preview');break;
+      case 'pdf':case 'word':download(action,b);break;
+      case 'print':commitPerson();preview();window.print();break;
+      case 'new':
+        showDialog('新建出差计划','<p class="explanation">新计划将替换本机当前草稿。如需留存，请先导出 Word 或 PDF。</p>',
+          dialogBtn('close','取消','subtle')+dialogBtn('example','载入示例')+dialogBtn('blank','新建空白计划','primary'));break;
+      case 'example':case 'blank':{
+        modal.close();const previous=plan;
+        const p=action==='blank'?fresh():example();
+        if(action==='blank'){p.fonts={...plan.fonts};p.prefix=plan.prefix;p.suffix=plan.suffix;}
+        loadPlan(p);$('#subject').focus();
+        toast(action==='blank'?'已新建空白计划':'已载入示例',()=>loadPlan(previous));break;
+      }
+      case 'settings':settings();break;
+      case 'reset-fonts':
+        Object.keys(defaultFonts).forEach(k=>$('#font-'+k).value=defaultFonts[k]);
+        $('#pre').value='关于';$('#post').value='的出差方案';updateFontTip();break;
+      case 'save-fonts':
+        Object.keys(defaultFonts).forEach(k=>plan.fonts[k]=$('#font-'+k).value);
+        plan.prefix=$('#pre').value;plan.suffix=$('#post').value;modal.close();render();break;
+      case 'close':modal.close();break;
+      case 'add-person':commitPerson();$('#traveler').focus();break;
+      case 'remove-person':plan.people.splice(Number(b.dataset.index),1);renderTags();changed();break;
+      case 'city': {
+        const el=ctx.anchor;el.value=b.dataset.value;update(i,el.dataset.key,el.value);el.blur();break;
+      }
+      case 'swap': {
+        const a=v.from,z=v.to;update(i,'from',z);update(i,'to',a);renderCards();break;
+      }
+      case 'clear-time':e.preventDefault();update(i,b.dataset.key,'');renderCards();break;
+      case 'toggle':
+        if(expanded.has(i))expanded.delete(i);else expanded.add(i);
+        b.closest('.card').outerHTML=card(v,i);
+        if(expanded.has(i))$('[data-idx="'+i+'"]').scrollIntoView({block:'nearest',behavior:'instant'});
+        break;
+      case 'mode':{
+        update(i,'mode',b.dataset.mode);
+        const row=b.closest('.card');
+        $$('.modes button',row).forEach(btn=>btn.setAttribute('aria-pressed',btn===b));
+        $('.custom-mode',row).hidden=v.mode!=='其他';
+        $('.number-desc',row).hidden=v.mode!=='待定';
+        $('[data-key="number"]',row).placeholder=numberHint(v);break;
+      }
+      case 'append':insert(b.dataset.type,appendIndex(b.dataset.type));break;
+      case 'more':{
+        const what=v.type==='work'?'事项':'行程';
+        const target=v.type==='out'?'返程':'去程';
+        showPopup(b,'menu-popup',menuEntry('up','arrow-up','上移',plan.items[i-1]?.type!==v.type)+
+          menuEntry('down','arrow-down','下移',plan.items[i+1]?.type!==v.type)+
+          menuEntry('duplicate','copy','复制'+what)+
+          (v.type==='work'?'':menuEntry('reassign','arrow-right-left','移至'+target))+
+          menuEntry('delete','trash-2','删除'+what),i);break;
+      }
+      case 'reassign':{
+        plan.items.splice(i,1);
+        v.type=v.type==='out'?'back':'out';
+        const index=appendIndex(v.type);
+        plan.items.splice(index,0,v); expanded.clear();renderCards();changed();
+        $('[data-idx="'+index+'"]').scrollIntoView({block:'nearest'});break;
+      }
+      case 'up':case 'down':{
+        const j=action==='up'?i-1:i+1;
+        if(plan.items[j]?.type!==v.type)break;
+        [plan.items[i],plan.items[j]]=[plan.items[j],plan.items[i]];
+        expanded=new Set([...expanded].map(k=>k===i?j:k===j?i:k));
+        renderCards();changed();break;
+      }
+      case 'duplicate':insert(v.type,i+1,v);break;
+      case 'delete':{
+        plan.items.splice(i,1);
+        expanded=new Set([...expanded].filter(k=>k!==i).map(k=>k>i?k-1:k));
+        renderCards();changed();toast(v.type==='work'?'已删除工作事项':'已删除行程',()=>{const end=appendIndex(v.type);const start=end-plan.items.filter(t=>t.type===v.type).length;insert(v.type,Math.max(start,Math.min(i,end)),v);});break;
+      }
+      case 'undo':$('#toast').hidden=true;toastUndo?.();toastUndo=null;break;
+      case 'expand':expand();break;
+      case 'in':case 'out':case 'fit':{
+        const old=zoom||fitZoom();
+        zoom=action==='fit'?0:Math.max(.25,Math.min(1.8,Math.round((old+(action==='in' ? .1 : -.1))*100)/100));
+        resizePaper();viewport.scrollLeft=(viewport.scrollWidth-viewport.clientWidth)/2;
+        viewport.scrollTop*=((zoom||fitZoom())/old);break;
+      }
+    }
+  });
+  render();
+  document.fonts.ready.then(preview);
+})();
+
+</script>
+<!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+</body>
+</html>
