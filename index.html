@@ -263,6 +263,55 @@ dialog::backdrop{background:#16264150;backdrop-filter:blur(2px)}
   .paper{transform:none}
 }
 
+/* Compact, independently editable start and end rows. */
+.schedule{display:grid;gap:12px;min-width:0;container-type:inline-size}
+.time-type{display:flex;gap:3px;align-items:center;border-radius:8px;padding:3px;background:#f0f3f8}
+.time-type button{height:31px;border-radius:6px;flex:1;color:#647087;font-size:13px}
+.time-type button[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 4px #1d406b1a;font-weight:600}
+.time-row{display:grid;grid-template-columns:minmax(135px,41%) minmax(0,1fr);gap:12px}
+.time-row select,.time-row input{min-width:0}
+.time-choice{display:flex;gap:6px;min-width:0}
+.slot-select{cursor:pointer;flex:1;padding:6px 8px}
+.time-choice:has(.hour) .slot-select{padding-inline:5px;font-size:13px}
+.time-choice .hour{padding:4px 6px;font-size:14px;flex:1.05;font-variant-numeric:tabular-nums}
+.time-row .picker{padding:6px 9px;gap:6px}
+.timing-error{font-size:12px;color:#a3470a;line-height:1.6}
+@container (max-width:350px){
+  .time-row{gap:8px;grid-template-columns:minmax(112px,40%) minmax(0,1fr)}
+  .time-row .picker{font-size:13px;padding:6px 7px}
+  .time-row .picker>.icon{width:14px}
+  .time-choice:has(.hour){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .time-choice:has(.hour) .slot-select{padding-inline:3px;font-size:12px}
+  .time-choice .hour{padding-inline:3px;font-size:13px}
+  .time-choice .hour::-webkit-calendar-picker-indicator{margin:0;padding:0}
+}
+@container (max-width:300px){
+  .time-row:has(.hour){grid-template-columns:minmax(0,1fr)}
+  .time-row .picker>.icon{display:none}
+}
+
+</style>
+  <style>
+.work .card-head{padding-left:4px}
+.drag-handle{flex:none;width:29px;height:42px;margin-right:2px;border-radius:7px;color:#8b9bb3;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.drag-handle .icon{width:17px;height:17px}
+.drag-handle:not(:disabled):hover,.drag-handle:focus-visible{background:#f1f4fc;color:var(--blue)}
+.drag-handle:disabled{cursor:default;touch-action:auto}
+.drag-handle:active,.sorting-work,.sorting-work *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.work-drag-preview{position:fixed;pointer-events:none;z-index:12;border-color:#6891ff;box-shadow:0 6px 22px #163c8329,0 1px 3px #19346a18;background:#fff}
+.work-drag-preview .card-head{min-height:67px}
+.work-drag-preview .kind-icon{font-size:13px;font-weight:600}
+.work-drag-preview .drag-handle{color:var(--blue)}
+.work-drag-preview.outside{opacity:.48}
+.work-drag-source{opacity:.28}
+.group-work :is(.drop-before,.drop-after){position:relative}
+.group-work :is(.drop-before,.drop-after)::after{content:"";pointer-events:none;position:absolute;left:3px;right:3px;height:3px;border-radius:3px;z-index:1;background:var(--blue)}
+.drop-before::after{top:-7px}
+.drop-after::after{bottom:-7px}
+.order-announcement{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
+@media(pointer:coarse){.drag-handle{width:34px;height:48px}}
+@media print{.work-drag-preview{display:none}}
+
 </style>
 </head>
 <body>
@@ -791,6 +840,53 @@ window.tripIcons = {
     const [y,m,d]=date.split('-').map(Number);
     return y+'年'+m+'月'+d+'日（星期'+'日一二三四五六'[new Date(y,m-1,d).getDay()]+'）';
   }
+  // Each endpoint can hold a day part or a clock time. Older drafts
+  // with an end time are treated as same-day ranges.
+  const periods=['上午','中午','下午','晚上'];
+  function hasRange(v) {
+    return v.range ?? !!(v.endDate || v.end || v.endPeriod);
+  }
+  function endpoint(v,last) {
+    const slot=last?v.endPeriod:v.period;
+    return periods.includes(slot)?slot:slot==='date'?'':(last?v.end:v.time)||'';
+  }
+  function formatSchedule(v,short=false) {
+    const a=v.date, b=hasRange(v)?(v.endDate||a):a;
+    const start=endpoint(v,false), finish=hasRange(v)?endpoint(v,true):'';
+    const sameYear=a&&b&&a.slice(0,4)===b.slice(0,4);
+    function stamp(day,part){
+      if(!day)return [short?'日期待定':'待定',part].filter(Boolean).join(' ');
+      const full=dateText(day);
+      if(short){
+        const base=full.split('（')[0];
+        return [sameYear?base.slice(5):base,part].filter(Boolean).join(' ');
+      }
+      if(periods.includes(part))return full.replace('（',part+'（');
+      return part?full+' '+part:full;
+    }
+    if(a!==b && hasRange(v)){
+      return stamp(a,start)+(short?' 至 ':'\n至 ')+stamp(b,finish);
+    }
+    if(!finish || finish===start)return stamp(a,start);
+    if(!start)return stamp(a,'截至'+finish);
+    const separator=periods.includes(start)||periods.includes(finish)?'至':'—';
+    return stamp(a,start+separator+finish);
+  }
+  function scheduleWarning(v) {
+    if(!hasRange(v))return '';
+    if(v.endDate&&!v.date)return '请补充开始日期。';
+    if(v.endDate&&v.endDate<v.date)return '结束日期早于开始日期，请调整。';
+    if(v.endDate&&v.endDate>v.date)return '';
+    const start=endpoint(v,false),end=endpoint(v,true);
+    if(!start||!end)return '';
+    const intervals={'上午':[0,719],'中午':[660,839],'下午':[720,1079],'晚上':[1080,1439]};
+    const minute=(part,upper)=>{
+      if(periods.includes(part))return intervals[part][upper?1:0];
+      const [hour,min]=part.split(':').map(Number);
+      return hour*60+min;
+    };
+    return minute(end,true)<minute(start,false)?'结束时间早于开始时间。若行程跨日，请修改结束日期。':'';
+  }
   function titleOf(p) {
     const middle=p.subject.trim();
     return middle ? p.prefix+middle+p.suffix : '出差方案';
@@ -822,8 +918,7 @@ window.tripIcons = {
       if(!section.rows.length)continue;
       add('heading',section.title,true);
       section.rows.forEach(({v},i)=>{
-        const time=[v.time,v.end].filter(Boolean).join('—');
-        const when=(dateText(v.date)||'待定')+(time?' '+time:'');
+        const when=formatSchedule(v);
         const marker='（'+indexText(i+1)+'）';
         if(section.type==='work') {
           const lines=v.note.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
@@ -942,7 +1037,160 @@ window.tripIcons = {
     });
     return {title:titleOf(plan),blocks,pages};
   }
-  window.TripDocument={compose,sections,stages,indexText,defaultFonts,fontFor,fontNames:Object.keys(families),W,H,PX,dateText,fallbackText};
+  window.TripDocument={compose,periods,hasRange,formatSchedule,scheduleWarning,sections,stages,indexText,defaultFonts,fontFor,fontNames:Object.keys(families),W,H,PX,dateText,fallbackText};
+})();
+
+</script>
+  <script>
+// Work items can be reordered without changing the order of travel sections.
+(() => {
+  'use strict';
+
+  function install(editor, move) {
+    let drag = null, frame = 0, suppressClick = false;
+    const items = group => [...group.querySelectorAll(':scope > .card.work')];
+    const indexOf = card => Number(card.dataset.idx);
+    const announcement = document.createElement('span');
+    announcement.className = 'order-announcement';
+    announcement.setAttribute('role', 'status');
+    editor.append(announcement);
+
+    function reorder(cards, from, to, keyboard) {
+      if (to === from || !cards[to] || !cards[from].isConnected) return;
+      const index = indexOf(cards[to]);
+      const title = cards[from].querySelector('.summary').textContent;
+      move(indexOf(cards[from]), index);
+      const handle = editor.querySelector('.group-work [data-idx="' + index + '"] .drag-handle');
+      if (keyboard) handle?.focus({preventScroll: true});
+      handle?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      announcement.textContent = title + '已移到第' + (to + 1) + '项，共' + cards.length + '项';
+    }
+
+    function begin(d) {
+      const rect = d.card.getBoundingClientRect();
+      const head = d.card.querySelector('.card-head').cloneNode(true);
+      const ghost = document.createElement('div');
+      ghost.className = 'card work work-drag-preview';
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.inert = true;
+      ghost.style.width = rect.width + 'px';
+      ghost.style.left = rect.left + 'px';
+      ghost.append(head);
+      document.body.append(ghost);
+      d.ghost = ghost;
+      d.offset = d.startY - rect.top;
+      d.card.classList.add('work-drag-source');
+      document.body.classList.add('sorting-work');
+      frame = requestAnimationFrame(scroll);
+    }
+
+    function position(d) {
+      const area = editor.getBoundingClientRect();
+      const valid = d.x >= area.left - 28 && d.x <= area.right + 28 &&
+        d.y >= area.top - 28 && d.y <= area.bottom + 28;
+      d.ghost.style.top = Math.min(area.bottom - d.ghost.offsetHeight,
+        Math.max(area.top, d.y - d.offset)) + 'px';
+      d.ghost.classList.toggle('outside', !valid);
+      let to = d.from;
+      if (valid) {
+        // Crossing the nearest edge of an expanded card should not require
+        // scrolling past its entire form. Use the first or last row as a target.
+        d.cards.forEach((el, i) => {
+          if (i === d.from) return;
+          const r = el.getBoundingClientRect();
+          const inset = Math.min(26, r.height / 3);
+          if (i < d.from && d.y <= r.bottom - inset) to = Math.min(to, i);
+          if (i > d.from && d.y >= r.top + inset) to = i;
+        });
+      }
+      if (to !== d.to) {
+        d.cards[d.to].classList.remove('drop-before', 'drop-after');
+        if (to !== d.from) d.cards[to].classList.add(to < d.from ? 'drop-before' : 'drop-after');
+        d.to = to;
+      }
+      const edge = 54;
+      d.speed = valid ? Math.round(15 * Math.max(-1, Math.min(1,
+        Math.min(0, d.y - area.top - edge) / edge + Math.max(0, d.y - area.bottom + edge) / edge))) : 0;
+    }
+
+    function scroll() {
+      if (!drag?.ghost) return;
+      if (!drag.card.isConnected) return finish(false);
+      if (drag.speed) {
+        editor.scrollTop += drag.speed;
+        position(drag);
+      }
+      frame = requestAnimationFrame(scroll);
+    }
+
+    function finish(commit) {
+      const d = drag;
+      if (!d) return;
+      drag = null;
+      cancelAnimationFrame(frame);
+      if (d.grip.hasPointerCapture(d.id)) d.grip.releasePointerCapture(d.id);
+      if (!d.ghost) return;
+      // Ignore the click synthesized by releasing a drag on the title button.
+      suppressClick = true;
+      d.ghost.remove();
+      d.card.classList.remove('work-drag-source');
+      d.cards[d.to].classList.remove('drop-before', 'drop-after');
+      document.body.classList.remove('sorting-work');
+      if (commit) reorder(d.cards, d.from, d.to, false);
+    }
+
+    document.addEventListener('pointerdown', () => { suppressClick = false; }, true);
+    document.addEventListener('click', e => {
+      if (!suppressClick || !e.detail) return;
+      suppressClick = false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+
+    editor.addEventListener('pointerdown', e => {
+      if (drag || !e.isPrimary || e.button !== 0) return;
+      const grip = e.target.closest(e.pointerType === 'mouse' ? '.drag-handle,.toggle' : '.drag-handle');
+      const card = grip?.closest('.group-work .card.work');
+      if (!card || grip.disabled) return;
+      const cards = items(card.closest('.group-work'));
+      if (cards.length < 2) return;
+      const from = cards.indexOf(card);
+      grip.setPointerCapture(e.pointerId);
+      drag = {id: e.pointerId, grip, card, cards, from, to: from, startY: e.clientY};
+    });
+    editor.addEventListener('pointermove', e => {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (!drag.ghost) {
+        if (Math.abs(e.clientY - drag.startY) < 5) return;
+        begin(drag);
+      }
+      drag.y = e.clientY;
+      drag.x = e.clientX;
+      position(drag);
+    });
+    editor.addEventListener('pointerup', e => {
+      if (drag?.id === e.pointerId) finish(true);
+    });
+    for (const event of ['pointercancel', 'lostpointercapture']) {
+      editor.addEventListener(event, e => { if (drag?.id === e.pointerId) finish(false); });
+    }
+    window.addEventListener('blur', () => finish(false));
+    document.addEventListener('keydown', e => {
+      if (drag) {
+        if (e.key === 'Escape') finish(false);
+        return;
+      }
+      if (!['ArrowUp', 'ArrowDown'].includes(e.key) || !e.target.closest('.drag-handle')) return;
+      const card = e.target.closest('.group-work .card.work');
+      if (!card) return;
+      e.preventDefault();
+      const cards = items(card.closest('.group-work'));
+      const from = cards.indexOf(card);
+      reorder(cards, from, from + (e.key === 'ArrowUp' ? -1 : 1), true);
+    });
+  }
+
+  window.TripDrag = Object.freeze({install});
 })();
 
 </script>
@@ -951,7 +1199,7 @@ window.tripIcons = {
   'use strict';
   const $ = (s,root=document)=>root.querySelector(s);
   const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
-  const {compose,defaultFonts,fontFor,fontNames,W,H,PX,sections,stages,fallbackText}=TripDocument;
+  const {compose,periods,hasRange,formatSchedule,scheduleWarning,defaultFonts,fontFor,fontNames,W,H,PX,sections,stages,fallbackText}=TripDocument;
   const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const icon = k=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+(tripIcons[k]||'')+'</svg>';
   $$('[data-icon]').forEach(el=>{el.outerHTML=icon(el.dataset.icon);});
@@ -963,7 +1211,7 @@ window.tripIcons = {
     const d=new Date();
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   };
-  const item=(type,obj={})=>({type,from:'',to:'',date:'',time:'',end:'',mode:'待定',customMode:'',number:'',name:'',place:'',note:'',...obj});
+  const item=(type,obj={})=>({type,from:'',to:'',date:'',time:'',end:'',endDate:'',period:'',endPeriod:'',mode:'待定',customMode:'',number:'',name:'',place:'',note:'',...obj});
   const fresh=()=>({prefix:'关于',subject:'',suffix:'的出差方案',people:[],fonts:{...defaultFonts},
     items:[item('out',{date:today()}),item('back')]});
   // DEMO-BEGIN
@@ -972,8 +1220,8 @@ window.tripIcons = {
       items:[
         item('out',{from:'无锡',to:'上海',date:'2027-03-16',time:'08:30',mode:'高铁',number:'G7101 无锡东—上海虹桥'}),
         item('work',{name:'智能制造项目技术交流',date:'2027-03-16',time:'10:00',end:'11:30',place:'上海市浦东新区',note:'与项目组确认集成需求，讨论实施方案。'}),
-        item('work',{name:'生产现场调研',date:'2027-03-16',time:'14:00',end:'16:30',place:'上海市闵行区',note:'核对现场设备及接口条件，明确后续工作安排。'}),
-        item('back',{from:'上海',to:'无锡',date:'2027-03-16'})
+        item('work',{name:'生产现场调研',date:'2027-03-16',period:'下午',range:true,endDate:'2027-03-17',endPeriod:'下午',place:'上海市闵行区',note:'核对现场设备及接口条件，明确后续工作安排。'}),
+        item('back',{from:'上海',to:'无锡',date:'2027-03-17',period:'晚上'})
       ]};
   }
   // DEMO-END
@@ -996,7 +1244,7 @@ window.tripIcons = {
   }
   let plan=restore(),expanded=new Set(),zoom=0,current,saveTimer,toastTimer,toastUndo;
   let popContext=null, pendingFrame=0;
-  const fmtDate=d=>d?esc(d.replace(/-/g,'/')):'';
+  const fmtDate=d=>d?d.replace(/-/g,'/'):'';
   function toast(text,undo){
     const el=$('#toast');
     clearTimeout(toastTimer); toastUndo=undo;
@@ -1037,31 +1285,48 @@ window.tripIcons = {
     return esc(v.from.trim()||'出发地待定')+icon('arrow-right')+esc(v.to.trim()||'目的地待定');
   }
   function when(v){
-    const d=v.date?v.date.slice(5).replace('-','月')+'日':'日期待定';
     const extra=v.type==='work'?v.place.trim():v.mode;
-    return esc([d,[v.time,v.end].filter(Boolean).join('–'),extra==='待定'?'':extra].filter(Boolean).join('  ·  '));
+    return [formatSchedule(v,true),extra==='待定'?'':extra].filter(Boolean).join('  ·  ');
   }
   function field(k,label,v,placeholder='',extra=''){
     const max=k==='number'?240:120;
     return '<label class="field"><span>'+label+'</span><input class="control" data-key="'+k+'" value="'+esc(v[k])+'" placeholder="'+placeholder+'" autocomplete="off" maxlength="'+max+'" '+extra+'></label>';
   }
-  function dateField(v){
-    return '<label class="field date"><span>日期</span><div class="picker control">'+icon('calendar-days')+
-      '<span class="picker-label">'+(fmtDate(v.date)||'选择日期')+'</span><input type="date" aria-label="日期" data-key="date" value="'+esc(v.date)+'" min="1900-01-01" max="9999-12-31"></div></label>';
+  function timeRow(v,last){
+    const range=hasRange(v), work=v.type==='work';
+    const key=last?'end':'time', dateKey=last?'endDate':'date', slotKey=last?'endPeriod':'period';
+    const label=range?(last?(work?'结束':'到达'):(work?'开始':'出发')):(work?'事项':'出发');
+    const day=last?(v.endDate||v.date):v.date;
+    const slot=v[slotKey]||(v[key]?'clock':'date');
+    const opts=[['date','仅日期'],...periods.map(t=>[t,t]),['clock','具体时间']];
+    return '<div class="time-row">'+
+      '<label class="field date"><span>'+label+'日期</span><div class="picker control">'+icon('calendar-days')+
+      '<span class="picker-label">'+esc(fmtDate(day)||'选择日期')+'</span><input type="date" aria-label="'+label+'日期" data-key="'+dateKey+'" value="'+esc(day)+'" min="1900-01-01" max="9999-12-31"></div></label>'+
+      '<div class="field period-field"><span>'+label+'时间</span><div class="time-choice">'+
+      '<select class="control slot-select" data-key="'+slotKey+'" aria-label="'+label+'时段">'+
+      opts.map(([val,text])=>'<option value="'+val+'" '+(slot===val?'selected':'')+'>'+text+'</option>').join('')+'</select>'+
+      (slot==='clock'?'<input class="control hour" type="time" data-key="'+key+'" aria-label="'+label+'时间" value="'+esc(v[key])+'">':'')+
+      '</div></div></div>';
   }
-  function timeField(v,key,label){
-    return '<label class="field time"><span>'+label+'<em>选填</em></span><div class="picker control">'+icon('clock-3')+
-      '<span class="picker-label">'+(esc(v[key])||'选择时间')+'</span><input type="time" data-key="'+key+'" aria-label="'+label+'" value="'+esc(v[key])+'">'+
-      (v[key]?button('clear-time','x','清空'+label,'data-key="'+key+'"'):'')+'</div></label>';
+  function scheduleFields(v){
+    const range=hasRange(v);
+    return '<div class="schedule"><div class="time-type" role="group" aria-label="时间类型">'+
+      '<button data-action="set-range" data-range="no" aria-pressed="'+!range+'">单个时间</button>'+
+      '<button data-action="set-range" data-range="yes" aria-pressed="'+range+'">时间范围</button></div>'+
+      timeRow(v,false)+(range?timeRow(v,true):'')+
+      '<p class="timing-error" role="status" '+(scheduleWarning(v)?'':'hidden')+'>'+esc(scheduleWarning(v))+'</p></div>';
+  }
+  function refreshSchedule(row,v){
+    $('.schedule',row).outerHTML=scheduleFields(v);
   }
   const numberHint=v=>v.mode==='飞机'?'如 MU1234':v.mode==='高铁'?'如 G1234':'填写班次或交通安排';
   function fields(v,i){
     if(v.type==='work')return field('name','事项名称',v,'如 项目需求沟通')+
-      dateField(v)+'<div class="cols">'+timeField(v,'time','开始时间')+timeField(v,'end','结束时间')+'</div>'+
+      scheduleFields(v)+
       field('place','工作地点<em>选填</em>',v,'填写地点或具体地址')+
       '<label class="field"><span>工作内容<em>选填</em></span><textarea class="control" rows="3" data-key="note" maxlength="5000" placeholder="填写工作安排，支持换行">'+esc(v.note)+'</textarea></label>';
     return '<div class="cities cols">'+field('from','出发地',v,'选择或输入','data-city')+button('swap','arrow-right-left','交换出发地与目的地')+field('to','目的地',v,'选择或输入','data-city')+'</div>'+
-      '<div class="cols datetime">'+dateField(v)+timeField(v,'time','出发时间')+'</div>'+
+      scheduleFields(v)+
       '<div class="field"><span>交通方式</span><div class="modes" role="group" aria-label="交通方式">'+Object.entries(modes).map(([mode,k])=>
         '<button data-action="mode" data-mode="'+mode+'" aria-pressed="'+(v.mode===mode)+'">'+icon(k)+'<span>'+mode+'</span></button>').join('')+'</div></div>'+
       '<div class="custom-mode" '+(v.mode==='其他'?'':'hidden')+'>'+field('customMode','其他交通方式',v,'如 自驾、轮船、城际列车')+'</div>'+
@@ -1074,9 +1339,10 @@ window.tripIcons = {
     const number=siblings.indexOf(v)+1;
     const kind=stages.find(s=>s.type===v.type);
     const prefix=v.type==='work'||siblings.length>1?String(number).padStart(2,'0'):icon(kind.icon);
-    return '<article class="card '+v.type+(open?' open':'')+'" data-idx="'+i+'"><div class="card-head">'+
+    const handle=v.type==='work'?'<button type="button" class="drag-handle" title="拖动排序，也可按上下方向键" aria-label="拖动排序，第'+number+'项" '+(siblings.length<2?'disabled':'')+'>'+icon('grip-vertical')+'</button>':'';
+    return '<article class="card '+v.type+(open?' open':'')+'" data-idx="'+i+'"><div class="card-head">'+handle+
       '<button class="toggle" data-action="toggle" aria-expanded="'+open+'"><span class="kind-icon">'+prefix+'</span>'+
-      '<span class="card-copy"><span class="summary">'+summary(v)+'</span><span class="when">'+when(v)+'</span></span></button>'+
+      '<span class="card-copy"><span class="summary">'+summary(v)+'</span><span class="when">'+esc(when(v))+'</span></span></button>'+
       button('more','ellipsis',v.type==='work'?'事项操作':'行程操作')+
       button('toggle',open?'chevron-up':'chevron-down',open?'收起':'展开')+'</div>'+
       (open?'<div class="card-body">'+fields(v,i)+'</div>':'')+'</article>';
@@ -1133,7 +1399,8 @@ window.tripIcons = {
     const dates=plan.items.map(x=>x.date).filter(Boolean);
     let warning='';
     if(dates.some((d,i)=>i&&d<dates[i-1])) warning='有行程日期早于上一项，请核对行程顺序。';
-    if(plan.items.some(v=>v.type==='work'&&v.time&&v.end&&v.end<v.time))warning='有活动的结束时间早于开始时间，请核对。';
+    const invalid=plan.items.find(v=>scheduleWarning(v));
+    if(invalid)warning=(invalid.type==='work'?(invalid.name||'工作事项'):(invalid.type==='out'?'去程':'返程'))+'：'+scheduleWarning(invalid);
     let note=$('#date-warning');
     if(!note){note=document.createElement('p');note.id='date-warning';note.setAttribute('role','status');$('#cards').before(note);}
     note.textContent=warning;note.hidden=!warning;
@@ -1141,7 +1408,10 @@ window.tripIcons = {
   new ResizeObserver(resizePaper).observe(viewport);
   function update(i,k,value){
     const v=plan.items[i],before=v[k];
+    // Freeze the previous inferred range before changing a time field.
+    if(v.range==null)v.range=hasRange(v);
     v[k]=value;
+    if(k==='date' && (!v.endDate || v.endDate===before))v.endDate=value;
     if(v.type==='back'&&['from','to'].includes(k))v['fixed_'+k]=true;
     if(v.type==='out'&&['from','to'].includes(k)){
       const out=plan.items.filter(t=>t.type==='out'),back=plan.items.filter(t=>t.type==='back');
@@ -1168,18 +1438,27 @@ window.tripIcons = {
     const c=el.closest('.card'),i=Number(c.dataset.idx);
     update(i,k,el.value);
     if(el.hasAttribute('data-city')&&!e.isComposing)cityList(el,true);
-    if(el.type==='date'||el.type==='time'){
-      const container=el.parentNode;
-      $('.picker-label',container).textContent=el.type==='date'?(fmtDate(el.value)||'选择日期'):(el.value||'选择时间');
-      if(el.type==='time'){
-        $('button',container)?.remove();
-        if(el.value)container.insertAdjacentHTML('beforeend',button('clear-time','x','清空时间','data-key="'+k+'"'));
+    const v=plan.items[i];
+    if(el.type==='date'){
+      $('.picker-label',el.parentNode).textContent=fmtDate(el.value)||'选择日期';
+      const end=$('[data-key="endDate"]',c);
+      if(end&&k==='date'){
+        end.value=v.endDate||v.date;
+        $('.picker-label',end.parentNode).textContent=fmtDate(end.value)||'选择日期';
       }
     }
+    if(el.matches('.slot-select')){
+      refreshSchedule(c,v);
+      const timeKey=k==='period'?'time':'end';
+      const target=$('[data-key="'+(el.value==='clock'?timeKey:k)+'"]',c);
+      target?.focus({preventScroll:true});
+    }
+    const note=$('.timing-error',c);
+    note.textContent=scheduleWarning(v);note.hidden=!note.textContent;
     if(k==='number')$('.hint',c).hidden=!!el.value.trim();
   });
   editor.addEventListener('click',e=>{
-    if(e.target.matches('input[type=date],input[type=time]')){
+    if(e.target.matches('input[type=date]')){
       try{e.target.showPicker?.();}catch{}
     }
   });
@@ -1222,7 +1501,8 @@ window.tripIcons = {
   function insert(type,index,copy){
     const first=plan.items.find(v=>v.type==='out');
     const last=plan.items.slice(0,index).reverse().find(v=>v.type!=='work');
-    const d=plan.items[index-1]?.date||today();
+    const prev=plan.items[index-1];
+    const d=(prev&&hasRange(prev)&&prev.endDate)||prev?.date||today();
     const v=copy?{...copy}:item(type,{date:d,
       from:type!=='work'?last?.to||'':'',to:type==='back'?first?.from||'':''});
     plan.items.splice(index,0,v);expanded=new Set([index]);renderCards();changed();
@@ -1345,7 +1625,12 @@ window.tripIcons = {
       case 'swap': {
         const a=v.from,z=v.to;update(i,'from',z);update(i,'to',a);renderCards();break;
       }
-      case 'clear-time':e.preventDefault();update(i,b.dataset.key,'');renderCards();break;
+      case 'set-range':{
+        const next=b.dataset.range==='yes';
+        if(next===hasRange(v))break;
+        if(next && !v.endDate)v.endDate=v.date;
+        update(i,'range',next);refreshSchedule(b.closest('.card'),v);break;
+      }
       case 'toggle':
         if(expanded.has(i))expanded.delete(i);else expanded.add(i);
         b.closest('.card').outerHTML=card(v,i);
@@ -1379,9 +1664,7 @@ window.tripIcons = {
       case 'up':case 'down':{
         const j=action==='up'?i-1:i+1;
         if(plan.items[j]?.type!==v.type)break;
-        [plan.items[i],plan.items[j]]=[plan.items[j],plan.items[i]];
-        expanded=new Set([...expanded].map(k=>k===i?j:k===j?i:k));
-        renderCards();changed();break;
+        moveItem(i,j);break;
       }
       case 'duplicate':insert(v.type,i+1,v);break;
       case 'delete':{
@@ -1399,6 +1682,15 @@ window.tripIcons = {
       }
     }
   });
+  function moveItem(from,to){
+    if(from===to||!plan.items[from]||plan.items[from].type!==plan.items[to]?.type)return;
+    const openItems=new Set([...expanded].map(i=>plan.items[i]));
+    const [moving]=plan.items.splice(from,1);
+    plan.items.splice(to,0,moving);
+    expanded=new Set(plan.items.flatMap((row,i)=>openItems.has(row)?[i]:[]));
+    renderCards();changed();
+  }
+  TripDrag.install(editor,moveItem);
   render();
   document.fonts.ready.then(preview);
 })();
